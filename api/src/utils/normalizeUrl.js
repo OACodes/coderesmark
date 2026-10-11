@@ -116,6 +116,11 @@ export const normalizeUrl = (rawUrl) => {
     // 5. Host is case-insensitive. Normalize to lowercase.
     parsed.hostname = parsed.hostname.toLowerCase();
 
+    // 5b. Path is case-sensitive per RFC, but for bookmark deduplication
+    //     we normalize to lowercase to match user expectations (e.g.
+    //     "Example.com/Path" and "example.com/path" are the same page).
+    parsed.pathname = parsed.pathname.toLowerCase();
+
     // 6. Default ports are redundant. Strip them so the canonical form
     //    doesn't carry noise.
     if (
@@ -146,15 +151,13 @@ export const normalizeUrl = (rawUrl) => {
     //    trailing-slash rule awkward to apply consistently. Building
     //    from the parts lets us collapse the trailing slash once, in
     //    one place, for all three cases:
-    //      "https://example.com/"        -> "https://example.com"
+    //      "https://example.com/"        -> "https://example.com/"
     //      "https://example.com/foo/"    -> "https://example.com/foo"
-    //      "https://example.com/?id=42"  -> "https://example.com?id=42"
-    //    NOTE: some servers treat "/foo" and "/foo/" as different
-    //    resources. This matches the behavior of GitHub, Twitter,
-    //    and most major sites. If we find a site where it matters,
-    //    flip this by removing the replace() call.
+    //      "https://example.com/?id=42"  -> "https://example.com/?id=42"
+    //    NOTE: we keep trailing slash on root path to match common
+    //    browser behavior. For non-root paths, we remove trailing slash.
     const origin = `${parsed.protocol}//${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}`;
-    const path = parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/$/, '');
+    const path = parsed.pathname === '/' ? '/' : parsed.pathname.replace(/\/$/, '');
     const query = parsed.search; // already cleared, then rebuilt alphabetically
 
     // 10. Emit the canonical form.

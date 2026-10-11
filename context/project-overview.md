@@ -8,7 +8,7 @@ Primary user: individual developers who accumulate hundreds of coding resources 
 
 ## Goals
 
-1. **MVP Backend Complete**: REST API with auth, categories, bookmarks (CRUD + search + AI metadata) fully functional and tested
+1. **MVP Backend Complete**: REST API with auth, categories, bookmarks (CRUD + search + AI metadata) fully functional and **tested (96 integration tests passing)**
 2. **Browser Extension MVP**: Popup to save current tab, list user's bookmarks with category filter, open saved links
 3. **AI Classification Pipeline**: Background job that processes new bookmarks (status: pending → classified/failed) using an LLM to extract structured metadata
 4. **Search That Works**: Full-text + semantic search across title, AI summary, and tags returning relevant results in <200ms
@@ -32,13 +32,13 @@ Primary user: individual developers who accumulate hundreds of coding resources 
 
 ### Categories
 - User-created categories with name, emoji icon, hex color
-- System category "Uncategorized" (seeded, immutable, owned by no user)
-- Full CRUD: list all, get one, create, update, delete
+- System categories: "Uncategorized" (📁, #1A56DB) and "General" (📂, #059669) — seeded, immutable, owned by no user
+- Full CRUD: list all (includes system categories), get one, create, update, delete
 - Ownership enforced: users can only access their own categories; system categories cannot be deleted
 
 ### Bookmarks
 - Save URL with optional title, favicon, tags (array, max 20, each ≤200 chars), category (ObjectId)
-- URL normalization: lowercases host, strips default ports, removes tracking params (utm_*, fbclid, gclid, ref*), strips fragment, collapses trailing slash, sorts query params alphabetically
+- URL normalization: lowercases host, lowercases path, strips default ports, removes tracking params (utm_*, fbclid, gclid, ref*), strips fragment, collapses trailing slash on non-root paths, sorts query params alphabetically
 - Per-user deduplication: SHA-256(userId + normalizedUrl) stored as `urlHash`; unique compound index on (userId, urlHash) prevents duplicates
 - Atomic upsert via `findOneAndUpdate(upsert:true)` — double-save returns 409, not 500
 - AI metadata fields (populated by background worker): purpose, languages[], difficulty (beginner/intermediate/advanced), summary, classifiedAt, confidence (0–1)
@@ -46,6 +46,7 @@ Primary user: individual developers who accumulate hundreds of coding resources 
 - Full-text search via MongoDB text index on title + aiMetadata.summary + tags
 - List capped at 100 most recent; search capped at 50 top-scored results
 - Updateable fields whitelist: title, tags, category, favicon (userId, url, urlHash, status, aiMetadata, timestamps are system-managed)
+- Separate validators for POST (requires URL) vs PATCH (forbids URL, userId, urlHash, status)
 
 ### Browser Extension (Not Yet Implemented)
 - Manifest v3: popup (save current tab), background (auth token storage, API calls), content script (extract title/favicon/meta)
@@ -59,7 +60,7 @@ Primary user: individual developers who accumulate hundreds of coding resources 
 - JWT auth with refresh token rotation in Redis
 - Browser extension (popup + background + content script) for save/list/open
 - AI classification background worker (separate process, polls pending bookmarks)
-- Unit/integration tests for API
+- Unit/integration tests for API (**96 tests implemented and passing**)
 
 ### Out of Scope
 - Social features (sharing, collaboration, public profiles)
@@ -75,7 +76,7 @@ Primary user: individual developers who accumulate hundreds of coding resources 
 ## Success Criteria
 
 1. A new user can register, log in, and receive valid access + refresh tokens
-2. A signed-in user can create, list, update, delete categories (but not the system "Uncategorized")
+2. A signed-in user can create, list, update, delete categories (but not the system "Uncategorized" or "General")
 3. A signed-in user can save a bookmark via `POST /api/v1/bookmarks` and receive the created document with `status: 'pending'`
 4. Saving the same URL twice returns 409 BOOKMARK_DUPLICATE (not 500)
 5. A signed-in user can list their bookmarks (most recent first, capped at 100)

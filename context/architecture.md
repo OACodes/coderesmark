@@ -13,6 +13,9 @@
 | Password Hash  | bcryptjs             | 3.0.3       | bcrypt cost 10 |
 | Config         | dotenv               | 17.3.1      | `.env.{NODE_ENV}.local` loading |
 | Dev Tool       | nodemon              | 3.1.14      | Auto-reload in development |
+| Testing        | Jest                 | 29.7.0      | Test runner (ESM via --experimental-vm-modules) |
+| Testing        | Supertest            | 6.3.4       | HTTP assertions for Express |
+| Testing        | MongoDB (Docker)     | 7.0+        | Real MongoDB for integration tests (replica set) |
 
 ## System Boundaries
 
@@ -20,19 +23,19 @@
 api/
 ├── server.js                    # Entry point: creates Express app, connects DB, starts HTTP server
 ├── src/
-│   ├── app.js                   # Express app factory: middleware, routes, error handler
+│   ├── app.js                   # Express app factory: middleware, routes, error handler, exports initializeDatabase()
 │   ├── config/
-│   │   ├── db.js                # Mongoose connection + seed system categories
-│   │   ├── env.js               # dotenv config → exports typed env constants
-│   │   ├── redis.js             # ioredis client singleton
-│   │   └── seed.js              # Seeds 'Uncategorized' system category on startup
+│   │   ├── db.js                # Mongoose connection + isConnected flag + resetConnection()
+│   │   ├── env.js               # dotenv config (override: false) → exports typed env constants
+│   │   ├── redis.js             # ioredis client singleton (mocked in tests via moduleNameMapper)
+│   │   └── seed.js              # Seeds 'Uncategorized' + 'General' system categories on startup
 │   ├── controllers/             # Request handlers (thin: validate → service → respond)
 │   │   ├── auth.controller.js   # login, register
 │   │   ├── category.controller.js # CRUD for categories
-│   │   └── bookmark.controller.js # (stub — not yet wired)
+│   │   └── bookmark.controller.js # GET/POST/PATCH/DELETE + search (fully wired)
 │   ├── middleware/
 │   │   ├── auth.middleware.js   # verifyJWT: extracts Bearer token, verifies, sets req.user
-│   │   └── error.middleware.js  # Global error handler: maps AppError → JSON response
+│   │   └── error.middleware.js  # Global error handler: AppError + Mongoose errors → JSON response
 │   ├── models/                  # Mongoose schemas + indexes
 │   │   ├── user.model.js        # User: username, email, passwordHash, settings
 │   │   ├── category.model.js    # Category: userId, name, icon, color, isSystem
@@ -40,16 +43,16 @@ api/
 │   ├── routes/                  # Router mounting + route definitions
 │   │   ├── auth.routes.js       # POST /register, POST /login (public)
 │   │   ├── category.routes.js   # CRUD under /api/v1/category (all protected by verifyJWT)
-│   │   └── bookmark.routes.js   # Stubs for GET/POST/PATCH/DELETE (not yet protected/wired)
+│   │   └── bookmark.routes.js   # GET/POST/PATCH/DELETE /api/v1/bookmarks (all protected by verifyJWT)
 │   ├── services/                # Business logic, data access, external calls
-│   │   ├── auth.service.js      # register, login, generateTokens (JWT + Redis)
-│   │   ├── category.service.js  # CRUD with ownership checks
+│   │   ├── auth.service.js      # register, login, generateTokens (JWT + Redis) + input validation
+│   │   ├── category.service.js  # CRUD with ownership checks, includes system categories in list
 │   │   └── bookmark.service.js  # Core bookmark logic: create, list, search, update, delete
 │   └── utils/
 │       ├── AppError.js          # Operational error class with statusCode + code
 │       ├── normalizeUrl.js      # Canonical URL form (security + dedup)
 │       ├── hashUrl.js           # SHA-256(userId + normalizedUrl) for per-user dedup
-│       ├── validateBookmark.js  # Controller-layer request validation (throws AppError)
+│       ├── validateBookmark.js  # POST + PATCH validators (throw AppError)
 │       └── validator.js         # Category input validation (returns error array)
 ```
 
@@ -69,7 +72,7 @@ api/
 | `categories` | User-defined + system categories | `userId` (index), compound queries by owner |
 | `bookmarks` | Saved resources + AI metadata | `(userId, urlHash)` **unique** (dedup), `(userId, status)` compound, **text index** on `title`, `aiMetadata.summary`, `tags` |
 
-**Data Ownership**: Every document in `categories` and `bookmarks` has a `userId` (ObjectId ref → `users`). All queries filter by `userId` — the filter IS the authorization. System categories have `isSystem: true` and no `userId` (or a sentinel); they are readable by all, writable by none.
+**Data Ownership**: Every document in `categories` and `bookmarks` has a `userId` (ObjectId ref → `users`). All queries filter by `userId` — the filter IS the authorization. System categories have `isSystem: true` and no `userId`; they are readable by all users, writable by none. Two system categories are seeded: "Uncategorized" (📁, #1A56DB) and "General" (📂, #059669).
 
 ### Redis (Cache/Queue)
 - **Refresh tokens**: `SET refreshToken userId EX 604800` (7 days). Lookup on refresh (not yet implemented).
@@ -98,27 +101,36 @@ api/
 - Only `http:` and `https:` schemes allowed.
 - Input validation at controller boundary (whitelist approach for updates).
 
+### Error Handling
+- **AppError**: All operational errors thrown with `statusCode` + `code` (e.g., `USER_EXISTS`, `BOOKMARK_DUPLICATE`, `CATEGORY_NOT_FOUND`)
+- **Mongoose ValidationError**: Caught in error middleware → 400 `VALIDATION_ERROR`
+- **Duplicate Key (11000)**: Caught in error middleware → 409 `DUPLICATE_ERROR`
+- **CastError (invalid ObjectId)**: Caught in error middleware → 400 `INVALID_ID`
+- **Response Format**: `{ success: false, message, code }` for errors; `{ success: true, data }` for success
+
 ## Invariants
 
-1. **Auth at Every Mutation Boundary**: No controller mutates data without `verifyJWT` middleware. Category routes apply it at router level (`categoryRouter.use(verifyJWT)`); bookmark routes must do the same when wired.
+1. **Auth at Every Mutation Boundary**: No controller mutates data without `verifyJWT` middleware. Category routes apply it at router level (`categoryRouter.use(verifyJWT)`); bookmark routes apply it at router level.
 
 2. **Ownership Enforced in Service Layer**: Controllers pass `req.user.userId` to services; services re-verify ownership before any write. The database filter `{ userId }` is the primary gate; explicit `.toString()` comparison is the defense-in-depth check.
 
 3. **Per-User Deduplication Is Atomic**: Bookmark creation uses `findOneAndUpdate({ userId, urlHash }, { $setOnInsert: ... }, { upsert: true })` with the unique compound index on `(userId, urlHash)`. No separate "check then insert" — the DB serializes concurrent saves.
 
-4. **System Categories Are Immutable**: `isSystem: true` categories cannot be deleted or modified by users. The seed ensures "Uncategorized" exists; fallback logic in `createBookmark`/`updateBookmark` always resolves to it when category is null/omitted.
+4. **System Categories Are Immutable**: `isSystem: true` categories cannot be deleted or modified by users. The seed ensures "Uncategorized" and "General" exist; fallback logic in `createBookmark`/`updateBookmark` always resolves to "Uncategorized" when category is null/omitted. System categories are included in list responses for all users.
 
 5. **Update Whitelist Is Enforced**: `bookmark.service.js` defines `UPDATABLE_FIELDS = new Set(['title', 'tags', 'category', 'favicon'])`. Any key outside this set in an update payload throws `400 FIELD_NOT_UPDATEABLE`. System fields (`userId`, `url`, `urlHash`, `status`, `aiMetadata`, timestamps) are never writable from requests.
 
-6. **Error Handling Uses AppError Exclusively**: All operational errors (validation, not found, unauthorized, duplicate) are thrown as `AppError(message, statusCode, code)`. The global `errorMiddleware` maps these to consistent JSON: `{ success: false, message }`. Unhandled exceptions become 500.
+6. **Error Handling Uses AppError Exclusively**: All operational errors (validation, not found, unauthorized, duplicate) are thrown as `AppError(message, statusCode, code)`. The global `errorMiddleware` maps these plus Mongoose errors to consistent JSON: `{ success: false, message, code }`. Unhandled exceptions become 500.
 
-7. **URL Canonicalization Is the Single Source of Truth for Identity**: `normalizeUrl` runs before `hashUrl`; the same normalized URL always produces the same `urlHash` for a given user. Tracking params are stripped; host is lowercased; default ports removed; query params sorted; fragment dropped; trailing slash collapsed.
+7. **URL Canonicalization Is the Single Source of Truth for Identity**: `normalizeUrl` runs before `hashUrl`; the same normalized URL always produces the same `urlHash` for a given user. Tracking params are stripped; host is lowercased; path is lowercased; default ports removed; query params sorted; fragment dropped; trailing slash collapsed on non-root paths (root keeps `/`).
 
 8. **Database Indexes Match Query Patterns**: 
    - `(userId, urlHash)` unique → dedup enforcement
    - `(userId, status)` compound → list by status (pending/classified)
    - Text index on `title`, `aiMetadata.summary`, `tags` → full-text search
    - `userId` on categories → list user's categories
+
+9. **Separate Validators for POST vs PATCH**: `validateBookmarkInput` (POST) requires `url`; `validateBookmarkUpdateInput` (PATCH) forbids `url`, `userId`, `urlHash`, `status` and validates only whitelisted fields.
 
 ## Extension Architecture (Planned)
 

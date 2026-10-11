@@ -5,7 +5,13 @@ const getAllUserCategoriesService = async (targetId, authUserId) => {
         throw new AppError('You are not authorized to access this category', 403, 'UNAUTHORIZED_OWNER');
     }
 
-    const categories = await Category.find({ userId: targetId });
+    // Return both user categories AND system categories (isSystem: true)
+    const categories = await Category.find({
+        $or: [
+            { userId: targetId },
+            { isSystem: true }
+        ]
+    });
     return categories;
 };
 
@@ -65,12 +71,14 @@ const deleteCategoryService = async (targetId, authUserId) => {
         throw new AppError('Category does not exist', 404, 'CATEGORY_NOT_FOUND');
     }
 
-    if (category.userId.toString() !== authUserId.toString()){
-        throw new AppError('You are not authorized to access this category', 403, 'UNAUTHORIZED_OWNER');
-    }
-
+    // System categories cannot be deleted by anyone
     if (category.isSystem === true){
         throw new AppError('Cannot delete system category', 403, 'SYSTEM_CATEGORY_IMMUTABLE');
+    }
+
+    // For user categories, check ownership
+    if (category.userId.toString() !== authUserId.toString()){
+        throw new AppError('You are not authorized to access this category', 403, 'UNAUTHORIZED_OWNER');
     }
 
     await Category.findByIdAndDelete(targetId);

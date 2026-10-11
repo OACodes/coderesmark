@@ -1,6 +1,7 @@
 import { config } from 'dotenv';
 
-config({ path: `.env.${process.env.NODE_ENV || 'development'}.local` });
+// Don't override existing env vars (allows test setup to set MONGO_URI first)
+config({ path: `.env.${process.env.NODE_ENV || 'development'}.local`, override: false });
 
 export const {
     PORT,

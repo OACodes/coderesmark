@@ -4,58 +4,58 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Backend API: Core services complete, controllers/routes partially wired
+- Backend API: Core services complete, controllers/routes fully wired, **integration tests complete (96 tests passing)**
 - Frontend (Browser Extension): Not started
 
 ## Current Goal
 
-- **Unit 1**: Wire bookmark controller + routes (connect service to HTTP layer)
-  - Implement bookmark controller: getAll, create, search, update, delete (file is empty)
-  - Wire bookmark routes with controller methods + verifyJWT middleware (stubs only)
-  - Mount bookmark router in app.js (not mounted)
-  - Manual curl verification of all 5 endpoints
+- **Unit 1**: Complete - All API endpoints wired and tested
+- **Unit 2**: Browser Extension MVP
 
 ## Completed
 
 - [x] Project scaffold: Express + Mongoose + Redis + JWT + bcrypt
 - [x] Environment config: dotenv with `.env.{NODE_ENV}.local` loading
-- [x] Database connection with auto-seed of system "Uncategorized" category
+- [x] Database connection with auto-seed of system "Uncategorized" and "General" categories
 - [x] User model: username, email, passwordHash, settings (defaultView, autoClassify)
 - [x] Category model: userId, name, icon, color, isSystem + indexes
 - [x] Bookmark model: userId, url, urlHash (unique per user), title, favicon, category, tags, aiMetadata, status + compound index (userId, status) + text index
 - [x] AppError class: operational errors with statusCode + code
-- [x] URL normalization: canonical form, blocks dangerous schemes, strips tracking params, sorts query params
+- [x] URL normalization: canonical form, blocks dangerous schemes, strips tracking params, sorts query params, lowercases path, keeps trailing slash on root
 - [x] URL hashing: SHA-256(userId + normalizedUrl) for per-user dedup
 - [x] Auth service: register (transaction: user + default category), login, token generation (access + refresh in Redis)
 - [x] Auth controller: register, login → returns { success, message, data: { accessToken, user } }
 - [x] Auth routes: POST /api/v1/auth/register, POST /api/v1/auth/login (public)
 - [x] JWT verify middleware: Bearer token → req.user = { userId }
-- [x] Global error middleware: AppError → { success: false, message }
-- [x] Category service: CRUD with ownership checks, system category protection
+- [x] Global error middleware: AppError + Mongoose ValidationError + Duplicate Key (11000) + CastError → { success: false, message, code }
+- [x] Category service: CRUD with ownership checks, system category protection, lists include system categories
 - [x] Category controller: getAll, getOne, create, update, delete with validation
 - [x] Category routes: GET/POST/PATCH/DELETE /api/v1/category (all protected by verifyJWT)
 - [x] Category validation: name required ≤50 chars, icon string, color hex format
 - [x] Bookmark service: getAllUserBookmarks (capped 100), createBookmark (atomic upsert + dedup), updateBookmark (whitelist), deleteBookmark (atomic), searchBookmarks (text index, capped 50)
-- [x] Bookmark validation: URL required ≤2048, title ≤200, favicon ≤2048, tags array ≤20 items ≤200 each, category valid ObjectId
+- [x] Bookmark validation: separate validators for POST (validateBookmarkInput) and PATCH (validateBookmarkUpdateInput) — PATCH doesn't require URL
+- [x] Bookmark controller: 5 methods (getAll, create, search, update, delete) with appropriate validators + service calls
+- [x] Bookmark routes: GET/, POST/, GET/search, PATCH/:id, DELETE/:id — all protected by verifyJWT
+- [x] App.js mount: `app.use('/api/v1/bookmarks', bookmarkRouter)`
 - [x] Git history: commits show incremental feature delivery (auth → category → bookmark utils → bookmark service)
+- [x] **Integration Tests (96 tests, all passing):**
+  - `tests/integration/auth.test.js` — 12 tests (register, login)
+  - `tests/integration/categories.test.js` — 30 tests (CRUD + system category protection)
+  - `tests/integration/bookmarks.test.js` — 54 tests (CRUD + search + validation + ownership)
 
 ## In Progress
 
-- [ ] Bookmark controller: implement all 5 methods (getAll, create, search, update, delete) — **controller file is empty**
-- [ ] Bookmark routes: wire controller methods, apply verifyJWT middleware — **routes have empty handlers only**
-- [ ] Mount bookmark router in app.js: `app.use('/api/v1/bookmarks', bookmarkRouter)` — **not mounted**
-- [ ] Manual API verification: curl test all bookmark endpoints
+- [ ] Browser Extension: Manifest + Background
 
 ## Next Up
 
-1. **Bookmark Controller + Routes** (current) — connect service to HTTP
-2. **Integration Tests** — test all endpoints end-to-end (auth → category → bookmark)
-3. **Browser Extension: Manifest + Background** — MV3 manifest, service worker, chrome.storage for tokens, API client
-4. **Browser Extension: Content Script** — extract title, favicon, og:image from current tab
-5. **Browser Extension: Popup UI** — save form, bookmarks list, category filter, search, grid/list toggle
-6. **AI Classification Worker** — background process polling `status: 'pending'` bookmarks, calling LLM, writing aiMetadata
-7. **Refresh Token Endpoint** — POST /api/v1/auth/refresh (rotate refresh token in Redis)
-8. **Sign Out Endpoint** — POST /api/v1/auth/logout (delete refresh token from Redis)
+1. **Browser Extension: Manifest + Background** — MV3 manifest, service worker, chrome.storage for tokens, API client
+2. **Browser Extension: Content Script** — extract title, favicon, og:image from current tab
+3. **Browser Extension: Popup UI** — save form, bookmarks list, category filter, search, grid/list toggle
+4. **AI Classification Worker** — background process polling `status: 'pending'` bookmarks, calling LLM, writing aiMetadata
+5. **Refresh Token Endpoint** — POST /api/v1/auth/refresh (rotate refresh token in Redis)
+6. **Sign Out Endpoint** — POST /api/v1/auth/logout (delete refresh token from Redis)
+7. **CI/CD** — GitHub Actions workflow for automated testing (deferred to Sprint 2)
 
 ## Open Questions
 

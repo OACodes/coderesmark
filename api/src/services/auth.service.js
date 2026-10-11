@@ -5,6 +5,7 @@ import User from '../models/user.model.js';
 import Category from '../models/category.model.js';
 import { JWT_ACCESS_SECRET, JWT_ACCESS_EXPIRY, JWT_REFRESH_SECRET, JWT_REFRESH_EXPIRY } from "../config/env.js";
 import client from '../config/redis.js';
+import { AppError } from '../utils/AppError.js';
 
 export const generateTokens = async (userId) => {
     const accessToken = jwt.sign({ userId: userId }, JWT_ACCESS_SECRET, { expiresIn: JWT_ACCESS_EXPIRY });
@@ -19,9 +20,18 @@ export const generateTokens = async (userId) => {
 
 export const register = async ({ username, email, password }) => {
 
+    // Validate required fields
+    if (!username || !email || !password) {
+        throw new AppError('Username, email, and password are required', 400, 'VALIDATION_ERROR');
+    }
+
+    // Validate password length
+    if (password.length < 8) {
+        throw new AppError('Password must be at least 8 characters', 400, 'VALIDATION_ERROR');
+    }
+
     const session = await mongoose.startSession();
     try{
-        // valid username, password, and email
         session.startTransaction();
 
         const existingUser = await User.findOne({ email });
@@ -57,6 +67,11 @@ export const register = async ({ username, email, password }) => {
 };
 
 export const login = async ({ email, password }) => {
+    // Validate required fields
+    if (!email || !password) {
+        throw new AppError('Email and password are required', 400, 'VALIDATION_ERROR');
+    }
+
     const user = await User.findOne({ email }).select('+passwordHash');
 
     if (!user){

@@ -4,10 +4,16 @@ import seedSystemCategories from './config/seed.js';
 import authRouter from './routes/auth.routes.js';
 import errorMiddleware from './middleware/error.middleware.js';
 import categoryRouter from './routes/category.routes.js';
+import bookmarkRouter from './routes/bookmark.routes.js';
 
 const app = express();
-// connect to database
-connectToDatabase().then(() => seedSystemCategories());
+
+// Initialize database connection (non-blocking)
+// In production, server.js will await this before starting
+export const initializeDatabase = async () => {
+    await connectToDatabase();
+    await seedSystemCategories();
+};
 
 // express built in middlerware
 // handles json data sent in requests and API Calls
@@ -18,6 +24,7 @@ app.use(express.urlencoded({ extended: false }));
 
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/category', categoryRouter);
+app.use('/api/v1/bookmarks', bookmarkRouter);
 
 app.use(errorMiddleware);
 

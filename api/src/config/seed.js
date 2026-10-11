@@ -5,25 +5,37 @@ import Category from '../models/category.model.js';
 
 const seedSystemCategories = async () => {
     try{
-        // Check if a system category already exist
-        const SysCategoryExists = await Category.findOne({ isSystem: true });
+        // Check if system categories already exist
+        const uncategorizedExists = await Category.findOne({ isSystem: true, name: 'Uncategorized' });
+        const generalExists = await Category.findOne({ isSystem: true, name: 'General' });
 
-        if (!SysCategoryExists){
+        if (!uncategorizedExists) {
             await Category.create({
                 name: 'Uncategorized',
                 icon: '📁',
                 color: '#1A56DB',
                 isSystem: true,
             });
-            console.log('System categories seeded');
+            console.log('System category "Uncategorized" seeded');
+        }
 
-        }else{
-            console.log('System categories already exists');
+        if (!generalExists) {
+            await Category.create({
+                name: 'General',
+                icon: '📂',
+                color: '#059669',
+                isSystem: true,
+            });
+            console.log('System category "General" seeded');
+        }
+
+        if (uncategorizedExists && generalExists) {
+            console.log('System categories already exist');
         }
 
     }
     catch(error){
-        console.error('Error when seeing system categories: ', error);
+        console.error('Error when seeding system categories: ', error);
     }
 }
 

@@ -1,22 +1,31 @@
-import { Router } from "express";
+import { Router } from 'express';
+import {
+    getAllUserBookmarksController,
+    createBookmarkController,
+    searchBookmarksController,
+    updateBookmarkController,
+    deleteBookmarkController,
+} from '../controllers/bookmark.controller.js';
 import verifyJWT from '../middleware/auth.middleware.js';
+
 const bookmarkRouter = Router();
 
-// NOTE: remember auth is required for some of these routes
+// Apply authentication middleware to all routes
+bookmarkRouter.use(verifyJWT);
 
-// get all users bookmarks
-bookmarkRouter.get('/', );
+// GET /api/v1/bookmarks/ - List all user's bookmarks (most recent first, capped at 100)
+bookmarkRouter.get('/', getAllUserBookmarksController);
 
-// create a bookmark ()
-bookmarkRouter.post('/',);
+// POST /api/v1/bookmarks/ - Create a new bookmark (with dedup)
+bookmarkRouter.post('/', createBookmarkController);
 
-// create a bookmark by for specific user
-bookmarkRouter.post('/:id', );
+// GET /api/v1/bookmarks/search?q=... - Full-text search (capped at 50)
+bookmarkRouter.get('/search', searchBookmarksController);
 
-// update a bookmark (by Id cause it will be for a specific user)
-bookmarkRouter.patch('/:id', );
+// PATCH /api/v1/bookmarks/:id - Update whitelisted fields (title, tags, category, favicon)
+bookmarkRouter.patch('/:id', updateBookmarkController);
 
-// delete a category (by Id cause it will be for a specific user that has it)
-bookmarkRouter.delete('/:id', );
+// DELETE /api/v1/bookmarks/:id - Delete user's bookmark
+bookmarkRouter.delete('/:id', deleteBookmarkController);
 
 export default bookmarkRouter;
