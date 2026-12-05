@@ -1,72 +1,331 @@
 # UI Context
 
-> **NOTE: No frontend exists yet.** The browser extension (`extension/`) is scaffolded with Manifest v3 but all source files are empty:
-> - `extension/manifest.json` — empty
-> - `extension/popup/index.html` — empty
-> - `extension/popup/index.jsx` — empty
-> - `extension/background/index.js` — empty
-> - `extension/content/index.js` — empty
+> **Authority**: this file is the single source of truth for every visual decision in the
+> CodeResMark popup. It is derived from the project's personal design kit (see
+> `docs/design-brief.md`) and was rewritten after the redesign interview recorded in
+> `docs/plans/popup-redesign-v1.md`. If code disagrees with this file, the code is wrong.
 >
-> This file should be filled in via a design conversation (per the ui-context generation prompt) once frontend work begins. Do not invent colors, typography, or layout patterns — they don't exist in the codebase.
+> **Scope**: the Chrome MV3 popup only (`extension/popup/`). There is no web dashboard in the
+> MVP, no dark mode, and no second surface to keep in sync.
 
 ---
 
-## Theme
+## 1. Theme
 
-[Describe the overall visual language — e.g. Dark only. No light mode. The design language is a dark technical workspace — near-black backgrounds, layered surfaces, and vivid accent colors for interactive elements.]
+**Calm warm archive. Light only.**
 
-## Colors
+The popup is a sheet of cream paper with ink on it. There are no cards floating on a
+background, no shadows doing the work of separation, no colour used for decoration. Structure
+comes from hairlines and from type, not from boxes. One highlighter yellow is the only
+saturated element on screen and it appears in three places only: the Save button, the saved
+tick, and the keyboard focus ring.
 
-[Define your color tokens as CSS custom properties. All components must use these tokens — no hardcoded hex values.]
+This is a reading surface, not a dashboard. If a screen could be a page in a well-set book, it
+is right. If it looks like an admin panel, it is wrong.
 
-| Role            | CSS Variable       | Value    |
-| --------------- | ------------------ | -------- |
-| Page background | `--bg-base`        | `#[hex]` |
-| Surface         | `--bg-surface`     | `#[hex]` |
-| Primary text    | `--text-primary`   | `#[hex]` |
-| Muted text      | `--text-muted`     | `#[hex]` |
-| Primary accent  | `--accent-primary` | `#[hex]` |
-| Border          | `--border-default` | `#[hex]` |
-| Error           | `--state-error`    | `#[hex]` |
-| Success         | `--state-success`  | `#[hex]` |
+**Non-negotiables**
 
-## Typography
+- No dark theme, no `dark:` variants, no theme toggle.
+- No thumbnails, cover images, or favicon mosaics.
+- No card-in-card nesting, no drop shadows on rows.
+- No blue. Ever. Not for links, not for focus, not for "info".
 
-| Role      | Font              | Variable      |
-| --------- | ----------------- | ------------- |
-| UI text   | [e.g. Geist Sans] | `--font-sans` |
-| Code/mono | [e.g. Geist Mono] | `--font-mono` |
+## 2. Colour
 
-## Border Radius
+All colour lives in CSS custom properties on `:root` and is mirrored into
+`tailwind.config.js` as semantic names. **Components use token names, never hex.**
 
-| Context           | Class            |
-| ----------------- | ---------------- |
-| Inline / small UI | `rounded-[size]` |
-| Cards / panels    | `rounded-[size]` |
-| Modals / overlays | `rounded-[size]` |
+| Role | Token | CSS var | Value |
+| --- | --- | --- | --- |
+| Page / paper | `paper` | `--paper` | `#FBF8F1` |
+| Raised surface (save card, popover, hover) | `raised` | `--raised` | `#F5EFE4` |
+| Hairline / divider | `rule` | `--rule` | `#E7DFD1` |
+| Ink (primary text, Save button text) | `ink` | `--ink` | `#1C1A17` |
+| Secondary text (labels, host, status) | `ink-soft` | `--ink-soft` | `#5F574B` |
+| Muted text (placeholders, disabled) | `ink-mute` | `--ink-mute` | `#8C8375` |
+| Metadata text that must pass AA | `ink-quiet` | `--ink-quiet` | `#6F675A` |
+| Highlighter | `marker` | `--marker` | `#E8B84B` |
+| Highlighter wash (selection, flash) | `marker-wash` | `--marker-wash` | `#F5EAD3` |
+| Destructive | `clay` | `--clay` | `#B4462E` |
 
-## Component Library
+**Derived token, deliberate**: `ink-quiet` exists because `#8C8375` on `#FBF8F1` is 3.5:1 and
+fails AA at 11.5px. `ink-mute` is therefore restricted to placeholder text and disabled
+glyphs; anything a user must read at 11.5px uses `ink-quiet`. Do not "simplify" the two into
+one.
 
-[e.g. shadcn/ui on top of Tailwind. Components live in components/ui/. Use the CLI to add new components rather than writing from scratch.]
+**Usage rules**
 
-## Layout Patterns
+- Success is not green. A saved bookmark is marked with `marker`; a classified one with the
+  category dot. Error is `clay`, and only for errors.
+- `marker` at full strength is used only as a **fill behind ink text** (Save button, 9.4:1) and
+  as the saved tick. It is 1.7:1 against paper, so it is never body text, never an icon colour,
+  and never the only cue in an indicator: focus rings and the keyboard selection bar are `ink`,
+  and the category dot carries a name beside it. Everything else that wants yellow uses
+  `marker-wash`.
+- Selection (`::selection`) is `marker-wash` with `ink` text.
+- Scrollbars are 8px, `rule` thumb on `paper`, no track.
 
-- [Pattern — e.g. Editor: full-viewport split with left sidebar, center canvas, right sidebar]
-- [Pattern — e.g. Sidebars: fixed width with border separator]
-- [Pattern — e.g. Modals: centered overlay with backdrop blur]
-- [Pattern — e.g. Navbar: top bar with bottom border]
+**Category colours** come from the API as free-form hex (`category.color`). They are rendered
+as a 7px dot only, never as text colour, badge background, or border. A category hex passes
+through `oklchClamp()` in `src/lib/color.js`: convert to OKLCH, clamp chroma to ≤ 0.13 and
+lightness to 0.55–0.75, convert back. Unparseable hex falls back to `ink-mute`. The category
+name is always `ink`.
 
-## Icons
+## 3. Typography
 
-[e.g. Lucide React. Stroke-based icons only. Sizes: h-4 w-4 for inline, h-5 w-5 for buttons.]
+Two families, self-hosted woff2 in `src/fonts/` (latin subset, `font-display: swap`). No Google
+Fonts request: the popup must render identically offline and must not make a network call on
+open.
 
----
+| Role | Family | Token | Size / line | Weight |
+| --- | --- | --- | --- | --- |
+| Popup wordmark | Newsreader | `font-serif` | 15 / 18 | 600 |
+| Card title, section headline | Newsreader | `font-serif` | 15 / 19 | 500 |
+| Row title | Newsreader | `font-serif` | 14.5 / 19 | 500 |
+| Row summary | Inter | `font-sans` | 11.5 / 15 | 400 |
+| Body, fields, buttons | Inter | `font-sans` | 13 / 18 | 400–500 |
+| Metadata (host · time · category) | Inter | `font-sans` | 11.5 / 16 | 400 |
+| Micro label / shortcut hint | Inter | `font-sans` | 10.5 / 14, `0.08em` tracking, uppercase | 500 |
 
-## Extension Popup Requirements (From Project Overview)
+Numbers in metadata and the wordmark use `font-variant-numeric: tabular-nums` where they change
+in place (relative times, counts).
 
-When frontend work begins, the popup must implement:
+**Rules**
 
-1. **Save Form**: Pre-filled with current tab's URL, title, favicon (from content script). Optional category dropdown (user's categories + "Uncategorized"), optional tags input.
-2. **Bookmarks List**: Grid/List toggle (persisted in `user.settings.defaultView`), filter by category, search by keyword (calls `GET /api/v1/bookmarks/search?q=`).
-3. **Auth State**: If no valid access token → show sign-in form (calls `POST /api/v1/auth/login`). On success, store tokens in `chrome.storage`.
-4. **Token Refresh**: Background script handles 401 → refresh token flow → retry original request.
+- Serif is for things you read (titles, headlines, empty-state sentences). Sans is for things
+  you operate (labels, buttons, fields, metadata). Never set a button in serif.
+- No font size below 10.5px anywhere.
+- No more than two sizes on one row.
+- Sentence case everywhere. No all-caps except the micro label style above, used at most once
+  per screen.
+
+## 4. Spacing, size, rhythm
+
+4px base unit. The popup is a fixed 400×600 canvas, so spacing is absolute, never fluid.
+
+| Token | px | Used for |
+| --- | --- | --- |
+| `space-1` | 4 | icon-to-text, dot-to-label |
+| `space-2` | 8 | inside chips, row internal gaps |
+| `space-3` | 12 | card padding, row horizontal padding |
+| `space-4` | 16 | section gutters |
+| `space-5` | 20 | between save card and filter bar |
+| `space-6` | 24 | empty-state block padding |
+
+Fixed dimensions: header 44px, save card content min 84px, status line 18px (always reserved),
+filter input 32px, category chip row 30px, bookmark row min 64px.
+
+## 5. Radii, borders, elevation
+
+| Context | Radius | Border |
+| --- | --- | --- |
+| Inputs, chips, buttons | 3px | 1px `rule`, `ink` at 8% on hover |
+| Save card, popover, panels | 6px | 1px `rule` |
+| Dots, avatars, pills | 999px | none |
+| Rows | 0 | 1px `rule` bottom only |
+
+**One shadow in the whole UI**, and only on the `?` popover and the overflow menu:
+`0 8px 24px -12px rgba(28,26,23,0.28), 0 0 0 1px #E7DFD1`. Nothing else is elevated. The save
+card is a `raised` panel with a hairline, not a floating card.
+
+## 6. Layout
+
+**400×600, single scrolling surface, no view switching.**
+
+```
+┌────────────────────────────────────────────┐
+│ header 44   mark · CodeResMark      ?  ⋯   │  paper, hairline bottom
+├────────────────────────────────────────────┤
+│ save card        raised, radius 6, hairline│
+│   title (serif, 2-line clamp)              │
+│   host · "classifying"                     │
+│   [category ▾]  + tags        [ Save  ⌘↵ ] │
+│ status line 18px  (always present)         │
+├────────────────────────────────────────────┤
+│ filter 32   ⌕  Filter your archive      /  │
+│ chips 30     All  · Platform  · Design …   │  horizontal scroll, no wrap
+├────────────────────────────────────────────┤
+│ rows        64 each, hairline separated    │
+│   …                                        │
+└────────────────────────────────────────────┘
+```
+
+- The header and filter bar are sticky; the list scrolls under them.
+- The save card never leaves the screen. Saving does not navigate, jump, or switch views.
+- Chips scroll horizontally with the scrollbar hidden; no wrapping to a second line, ever.
+- No pagination, no "load more". The list is the 100 most recent bookmarks the API returns.
+
+## 7. Components
+
+Six primitives, hand-rolled in `src/primitives/`. Views compose them and never restyle raw
+elements.
+
+| Primitive | Variants | Notes |
+| --- | --- | --- |
+| `Button` | `primary` (ink text on `marker`), `quiet` (ink text, no fill), `danger` (`clay` text) | 32px tall, 3px radius, 500 weight, 13px |
+| `IconButton` | `ghost` | 28×28, 14px lucide icon, `ink-mute` → `ink` on hover |
+| `Field` | `text`, `search`, `tags` | 32px, `paper` fill inside card (which is `raised`), 1px `rule`, 3px radius |
+| `Select` | native `<select>` styled | custom chevron via background SVG, 32px |
+| `Dot` | `category`, `status` | 7px; `status` pulses only while `pending` |
+| `Popover` | anchored, dismiss on `Esc` / outside click | used by the `?` keys panel and the overflow menu |
+
+Views in `src/views/`: `Header`, `SignInPanel`, `SaveCard`, `StatusLine`, `FilterBar`,
+`BookmarkRow`, `EmptyState`, `ErrorPanel`.
+
+### Bookmark row (rich, no tags)
+
+```
+┌──────────────────────────────────────────────────┐
+│ Building a compiler in Rust               ↗  ⌫   │  serif 14.5, 1 line, ellipsis
+│ github.com · 2h ago · ● Systems                  │  11.5 ink-quiet, tabular time
+│ A from-scratch tutorial covering lexing…          │  11.5 ink-soft, 1 line clamp
+└──────────────────────────────────────────────────┘
+```
+
+- Actions are revealed on row hover and on `focus-within`; the keyboard-selected row shows
+  them persistently.
+- The row is one click target that opens the URL in a new tab. The two action buttons stop
+  propagation.
+- Selected row: `marker-wash` background plus a 2px `ink` bar on the left edge. The focus ring
+  is never used for selection, and `marker` alone never carries it — it is too light against
+  paper to read as a state.
+- Text truncates; rows never grow to two-line titles.
+- No tags in the collapsed row. Not now, not "just one".
+
+### Save card
+
+- The title is a borderless serif input prefilled from the content script; it is editable
+  because page titles are often useless.
+- Host and favicon sit under the title in the metadata style.
+- Category `Select` defaults to the system "Uncategorized" option; options are the user's
+  categories plus that one.
+- `+ tags` is a quiet text button that reveals a comma-separated tags field. It is collapsed by
+  default and never blocks saving. The API caps at 20 tags; the field shows a soft counter and
+  does not reject input.
+- Save is the only `marker`-filled control on screen. On success it becomes a quiet "Saved ✓"
+  state; editing any field resets it.
+- Unsavable pages (`chrome://`, `chrome-extension://`, `about:`, `edge://`, `file:`) render the
+  card with Save disabled and one `ink-soft` line: "This page can't be saved."
+
+### Status line
+
+Always occupies 18px under the card, so nothing shifts when text appears or is replaced.
+
+| Moment | Copy | Mark |
+| --- | --- | --- |
+| Idle | *(empty)* | — |
+| Saving | `Saving…` | — |
+| Saved, `status: pending` | `Saved · Reading the page…` | pulsing `marker` dot |
+| Classified | `Saved · Filed under Design` | solid `marker` dot |
+| Classification failed | `Saved · Filed under Uncategorized — couldn't classify` | `clay` dot |
+| Duplicate (409) | `Already in your archive · Design` | `marker-wash` flash on the existing row |
+| Save failed | error text in `clay` | — |
+
+The pending line answers "did my save work?" — it appears immediately and stays until the
+bookmark leaves `pending`. The popup refetches the list at 2s, 5s and 10s, stopping after ~30s;
+pending rows carry a pulsing dot so the state is visible without the card.
+
+## 8. States
+
+Every state below is a first-class screen, mounted in the fixture harness.
+
+| State | Treatment |
+| --- | --- |
+| Loading | Paper, header visible, 3 static skeleton rows in `raised` (no shimmer), no spinner |
+| Signed out | Centered panel: 28px mark, serif "Sign in to your archive", email + password fields, `marker` "Sign in" button, inline `clay` error; sign-in happens inside the popup |
+| Signed in, no bookmarks | Serif "Nothing saved yet." + `ink-soft` "Save this page to start your archive." Card sits above it |
+| List | Rows as specified |
+| Filtered to nothing | Serif `No matches for "x".` + quiet "Clear filter" |
+| Session expired | Full-panel `ErrorPanel`: "Your session ended." + "Sign in again" |
+| Offline / API unreachable | Full-panel `ErrorPanel`: "Can't reach CodeResMark." + "Retry" + `ink-mute` "Check your connection." |
+| Unsavable page | Save card with disabled Save + explanation; list still usable |
+
+`ErrorPanel` replaces the list and filter area only. The header stays, so sign-out and the keys
+panel remain reachable.
+
+## 9. Keyboard
+
+Five keys, no more this sprint.
+
+| Keys | Action |
+| --- | --- |
+| `⌘↵` / `Ctrl+↵` | Save the current tab |
+| `/` | Focus the filter field |
+| `↑` `↓` | Move the selected row |
+| `↵` | Open the selected row in a new tab |
+| `Esc` | Clear filter → blur → close popover/menu, in that order |
+
+Discoverability (approved option c — no footer, no toast, no first-run tutorial):
+
+1. `⌘↵` is printed in the Save button's trailing edge in micro style at 60% opacity, appearing
+   on card hover/focus.
+2. A `/` glyph sits inside the filter placeholder, right-aligned in `ink-mute`.
+3. A 14px `?` `IconButton` in the header (left of the overflow menu) opens the `Popover`
+   listing all five keys. `?` is ignored while a text field has focus so it never fights
+   typing.
+
+Focus is always visible: 2px `ink` ring at 2px offset, never removed. (`marker` is 1.7:1 on
+paper and fails the 3:1 non-text contrast bar, so it cannot be the ring.) The selected row and
+the focused row are different things and are styled differently.
+
+## 10. Motion
+
+CSS transitions only. No animation library.
+
+| Change | Duration / curve |
+| --- | --- |
+| Hover, focus, colour | 90ms `ease-out` |
+| Row insert (new save) | 180ms fade + 4px rise |
+| Row delete | 140ms fade, then height collapse |
+| Status line swap | 140ms crossfade |
+| Duplicate flash | 600ms `marker-wash` → `paper` |
+| Popover | 120ms fade + 2px rise |
+
+`prefers-reduced-motion: reduce` sets every duration to 0ms and stops the pending pulse.
+Nothing bounces, springs, or slides more than 4px.
+
+## 11. Icons & mark
+
+- `lucide-react` only, 14px, `stroke-width: 1.5`, `ink-mute` → `ink` on hover. Icons are never
+  filled and never coloured.
+- Icons used: `search`, `x`, `plus`, `trash-2`, `arrow-up-right`, `chevron-down`,
+  `help-circle` (rendered as a bare `?` glyph), `more-horizontal`, `check`.
+- The mark is a geometric ink-on-paper figure: a 1.5px ink rectangle with a folded top-right
+  corner and a `marker` band across its lower third — a bookmark whose bottom edge is a
+  highlighter stroke. Drawn once as `src/mark.svg`, exported to `extension/icons/` at
+  16/32/48/128 for `manifest.icons` and `action.default_icon`.
+- No favicon is ever shown larger than 14px, and a missing favicon renders the mark at 14px in
+  `ink-mute`, never a generic globe.
+
+## 12. Voice
+
+Plain, quiet, second person, no exclamation marks, no "Oops!", no emoji in UI copy (category
+icons come from the API and are not rendered in this design), no marketing verbs.
+
+- Good: "Nothing saved yet." / "Already in your archive." / "Couldn't reach CodeResMark."
+- Wrong: "Whoops! Something went wrong 😅" / "Unlock your knowledge!"
+
+Errors say what happened and what to do next in one sentence. If there is nothing to do, say
+only what happened.
+
+## 13. Do / Don't
+
+| Do | Don't |
+| --- | --- |
+| Use hairlines and type for structure | Add borders, cards, or shadows to separate content |
+| Keep one saturated colour, on one control | Introduce a second accent "just for links" |
+| Let the list scroll under a sticky filter | Paginate, or add a "load more" |
+| Reserve the status line's 18px | Let the layout jump when a save returns |
+| Clamp every title and summary to one line in rows | Let rows grow with content |
+| Animate ≤ 180ms, ≤ 4px | Spring, bounce, parallax, skeleton shimmer |
+| Delete with an inline second step | `confirm()` / `alert()` / undo snackbars |
+
+## 14. Open questions
+
+Tracked in `context/progress-tracker.md`; resolve there before building on them.
+
+- Where does a new user register? The API has `POST /auth/register` but the popup shows sign-in
+  only, and the web dashboard is out of scope.
+- `settings.defaultView` is still persisted by the API and now ignored. Remove it in a later
+  sprint rather than migrating it.
+- Category ordering in the chip row is API order; no user-defined ordering exists yet.

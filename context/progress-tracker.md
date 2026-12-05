@@ -5,12 +5,12 @@ Update this file after every meaningful implementation change.
 ## Current Phase
 
 - Backend API: Core services complete, controllers/routes fully wired, **integration tests complete (96 tests passing)**
-- Frontend (Browser Extension): Not started
+- Frontend (Browser Extension): popup redesign approved 2026-12-03 — 10 tickets, plan of record `docs/plans/popup-redesign-v1.md`, design authority `context/ui-context.md`
 
 ## Current Goal
 
 - **Unit 1**: Complete - All API endpoints wired and tested
-- **Unit 2**: Browser Extension MVP
+- **Unit 2**: Browser Extension MVP — manifest + background + content script done; popup redesign is the active work
 
 ## Completed
 
@@ -42,20 +42,50 @@ Update this file after every meaningful implementation change.
   - `tests/integration/auth.test.js` — 12 tests (register, login)
   - `tests/integration/categories.test.js` — 30 tests (CRUD + system category protection)
   - `tests/integration/bookmarks.test.js` — 54 tests (CRUD + search + validation + ownership)
+- [x] **Frontend ticket #1 — paper shell, tokens and state router (2026-12-03)**
+  - `context/ui-context.md` tokens in `src/index.css`, mirrored in `tailwind.config.js`; default palette, dark mode and blue accent removed
+  - Self-hosted Newsreader + Inter variable woff2 in `src/fonts/`; no Google Fonts request; preloaded from `index.html`
+  - 400×600 paper frame, 44px header (mark, wordmark, `?` keys popover, overflow menu with sign-out), single scrolling surface
+  - `App.jsx` is a state router only: loading / signed-out / signed-in, powered by `hooks/useSession.js` and `lib/messages.js`
+  - Primitives added: `Button`, `IconButton`, `Popover`, `Mark`; views: `Header`, `SignInPanel` (placeholder form), `SkeletonRows`
+  - **Build defect fixed:** `extension/popup/assets/` was an eight-day-old bundle and `index.html` pointed the build at `./assets/main.js`, so `npm run build` shipped that snapshot instead of `src/`. The directory is deleted; `index.html` now loads `./src/main.jsx`; `base: './'` moved to the top level so font URLs in CSS are relative
+  - Deleted `prototype-auth.html`, `prototype-auth-v2.html` and the empty root `index.jsx`
+  - Verified: build exits 0, bundle contains new UI strings, no dark/blue tokens or Google Fonts, fonts emitted to `dist/assets/` with relative URLs, signed-out/signed-in/overflow/keys screenshots inspected at 2×
+  - Deliberate placeholders (removed by later tickets): disabled "Sign in" button (#3), empty signed-in body (#4/#6), static keys list (#9 adds hints + Esc order)
 
 ## In Progress
 
-- [ ] Browser Extension: Manifest + Background
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 landed, ticket #2 next** (10 tickets total)
 
 ## Next Up
 
-1. **Browser Extension: Manifest + Background** — MV3 manifest, service worker, chrome.storage for tokens, API client
-2. **Browser Extension: Content Script** — extract title, favicon, og:image from current tab
-3. **Browser Extension: Popup UI** — save form, bookmarks list, category filter, search, grid/list toggle
-4. **AI Classification Worker** — background process polling `status: 'pending'` bookmarks, calling LLM, writing aiMetadata
-5. **Refresh Token Endpoint** — POST /api/v1/auth/refresh (rotate refresh token in Redis)
-6. **Sign Out Endpoint** — POST /api/v1/auth/logout (delete refresh token from Redis)
-7. **CI/CD** — GitHub Actions workflow for automated testing (deferred to Sprint 2)
+1. **Ticket #2 — fixture harness + screenshots** — `dev/` Vite root mounting every state at 400px, `npm run shots` via installed Chrome. This is the review surface every later ticket needs.
+2. **Ticket #3 — sign-in, session and offline** — replaces the disabled sign-in placeholder, owns the session model, adds `ErrorPanel`.
+3. **Ticket #4 — save card** — prefilled editable title, category select, tags, duplicate 409, unsavable pages.
+4. **Tickets #5/#6** — classification status line; bookmark rows and list.
+5. **Tickets #7/#8/#9** — filter and chips; inline delete; keyboard and `?`.
+6. **Ticket #10 — identity** — mark at 16/32/48/128, manifest icons, favicon fallback.
+7. **Backend follow-ups** — AI classification worker; `POST /auth/refresh`; `POST /auth/logout`.
+8. **CI/CD** — GitHub Actions workflow (build + artifact assertion) — deferred to Sprint 2.
+
+## Frontend Plan (approved 2026-12-03)
+
+- **Plan of record**: `docs/plans/popup-redesign-v1.md`
+- **Design authority**: `context/ui-context.md` — calm warm archive, light only, 400×600, six primitives
+- **Build workflow**: `context/frontend-workflow.md` — fixture harness + Chrome screenshots; no shadcn/Radix/Framer/Storybook/Vitest/TypeScript this sprint
+- **Brief**: `docs/design-brief.md` — references (Readwise Reader primary; Raindrop mechanics only; Bear type craft) and rejected directions
+- **Tickets**: published as GitHub issues #1–#10 with native blocking edges. #1 (paper shell) is the only startable ticket; #9 waits on #7 and #8; the frontier runs 1 → 2 → 3 → 4 → (5, 6) → (7, 8) → 9, with 10 open from #1 onward
+- **Replaces**: dark theme, blue accent, grid view, save/list switching, `confirm()`/`alert()` deletes, Google Fonts request, dead `SEARCH_BOOKMARKS` call, `setView(settings.defaultView)` on login
+
+## Deferred (approved, do not build this sprint)
+
+- [ ] **Server-side search in the popup** — `GET /api/v1/bookmarks/search` exists (full-text, capped 50, relevance-sorted) but reorders and drops rows, which fights the newest-first list. The popup filters locally over the ≤100 loaded bookmarks instead. Wire it in Sprint 2 together with ranking + pagination.
+- [ ] **Asynchronous classification queue + worker** — today bookmarks sit at `status: 'pending'` and the popup refetches at 2s/5s/10s until they leave it. A queue-backed worker takes classification from seconds to milliseconds and removes the polling. Sprint 2.
+- [ ] **`POST /auth/refresh` and `POST /auth/logout`** — `extension/background/index.js` calls both and the API implements neither; the popup currently surfaces session expiry instead of repairing it. Sprint 2, backend.
+- [ ] **Pagination** beyond the 100/50 caps — caps are intentional for the MVP.
+- [ ] **Remove `settings.defaultView`** — still persisted by the API, now ignored by the UI; removal is a backend change.
+- [ ] **Grid / block view (Are.na-style)** — dropped for this design; revisit only on request.
+- [ ] **Test tooling** (Vitest, Playwright, Storybook, TypeScript) — the fixture harness is the review surface; revisit when `lib/` grows or a regression escapes.
 
 ## Open Questions
 
@@ -66,6 +96,10 @@ Update this file after every meaningful implementation change.
 - **Rate Limiting**: Not implemented. Add express-rate-limit before production?
 - **CORS**: Not configured. Extension will need `Access-Control-Allow-Origin` for production domain.
 - **HTTPS in Dev**: Extension may need `http://localhost` allowed in manifest `host_permissions`.
+- **Registration surface**: `POST /api/v1/auth/register` exists, but the popup only signs in and the web dashboard is out of scope. Where does a new user create an account?
+- **Category shape**: the bookmark document stores `category`, and `bookmarks` are populated for list responses; the old `App.jsx` read `categoryId`. Confirm the populated shape before the rows render a dot, and degrade to `ink-mute` rather than crash.
+- **Extension icons**: `extension/manifest.json` declares neither `icons` nor `action.default_icon`. The mark is drawn in ticket 10.
+- **Category chip order**: API order only; no user-defined ordering exists.
 
 ## Architecture Decisions
 
@@ -76,6 +110,11 @@ Update this file after every meaningful implementation change.
 - **Text index for search** — on title, aiMetadata.summary, tags. No vector/semantic search in MVP. (Defined in `bookmark.model.js`)
 - **JWT access + refresh tokens** — access short-lived, refresh 7d in Redis. No rotation yet. (Implemented in `auth.service.js`)
 - **Transaction for register** — user + default "General" category created atomically. (Implemented in `auth.service.js:register`)
+- **Frontend is light-only** — cream paper + ink + one highlighter; no dark mode, no blue, no theme toggle. Tokens in `index.css` + `tailwind.config.js`, authority in `context/ui-context.md`. (2026-12-03)
+- **Single scrolling surface** — save card, status line, filter and list on one screen; grid view deleted and `settings.defaultView` intentionally ignored rather than migrated. (2026-12-03)
+- **Filtering is client-side** over the ≤100 list returned by `GET /bookmarks`; the server search endpoint is deliberately unwired this sprint. (2026-12-03)
+- **Classification is polled, not pushed** — refetch at 2s/5s/10s until `status` leaves `pending`, consistent with the no-real-time scope. (2026-12-03)
+- **Six hand-rolled primitives** on Tailwind tokens; `lucide-react` is the only new dependency; no component library, no animation library, no state library. (2026-12-03)
 
 ## Session Notes
 
@@ -88,3 +127,6 @@ Update this file after every meaningful implementation change.
   - `50933f0` — feat: Category CRUD (nottested), + AppError implementation
 - **To resume**: Start with wiring `bookmark.controller.js` (currently empty) and `bookmark.routes.js` (stubs only). Mount in `app.js`. Test with curl.
 - **Env file needed**: `api/.env.development.local` with PORT, NODE_ENV, MONGO_URI, REDIS_URL, JWT secrets, OPENAI_API_KEY
+- **2026-12-03**: frontend context rewritten (`ui-context.md`, `frontend-workflow.md`, `design-brief.md`, this tracker) and the redesign planned as 10 tickets.
+- **2026-12-03 (later)**: ticket #1 landed — paper shell, tokens, self-hosted fonts, header, state router; old dark `App.jsx` replaced. Build wiring fixed (it had been bundling a stale `popup/assets/` snapshot). Next: ticket #2 harness, which everything after it depends on for review evidence.
+- **Teaching workspace**: `MISSION.md`, `RESOURCES.md`, `lessons/0001-ticket-to-merge.html`, `reference/0001-delivery-pipeline.html`, `learning-records/0001-ticket-to-merge-baseline.md`, `assets/lesson.css` (this machine's learning loop, not part of the extension build).
