@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tokens live here and only here. Values are from context/ui-context.md §2 and
+ * are mirrored into tailwind.config.js as semantic names. Components must use
+ * the token names, never the hex.
+ */
+:root {
+  --paper: #fbf8f1;
+  --raised: #f5efe4;
+  --rule: #e7dfd1;
+  --ink: #1c1a17;
+  --ink-soft: #5f574b;
+  --ink-mute: #8c8375;
+  --ink-quiet: #6f675a;
+  --marker: #e8b84b;
+  --marker-wash: #f5ead3;
+  --clay: #b4462e;
+
+  /* One shadow in the whole UI, on popovers and menus only. */
+  --shadow-popover: 0 8px 24px -12px rgba(28, 26, 23, 0.28), 0 0 0 1px #e7dfd1;
+}
+
+/* Self-hosted latin subsets. The popup must make no network request. */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./fonts/Newsreader-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/Inter-Variable.woff2') format('woff2');
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 400px;
+    height: 600px;
+  }
+
+  html {
+    @apply bg-paper text-ink;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--marker-wash);
+    color: var(--ink);
+  }
+
+  ::placeholder {
+    color: var(--ink-mute);
+    opacity: 1;
+  }
+
+  /* Focus is always visible. marker is 1.7:1 on paper and cannot carry it. */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule);
+    border-radius: 999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

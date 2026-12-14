@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "CodeResMark",
+  "version": "0.1.0",
+  "description": "Developer-focused bookmark manager with AI-assisted classification",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/dist/index.html",
+    "default_title": "CodeResMark"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/index.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["popup/dist/assets/*.woff2"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
