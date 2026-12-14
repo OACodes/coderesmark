@@ -54,11 +54,13 @@ extension/
         StatusLine.jsx    FilterBar.jsx    BookmarkRow.jsx
         EmptyState.jsx    ErrorPanel.jsx
     dev/                         # fixture harness — never shipped in dist
-      index.html
-      main.jsx
-      states.jsx
-      vite.dev.config.js
-      shots.mjs
+      index.html                 # harness document, 400px wide
+      main.jsx                   # ?state=<name> router, index otherwise
+      states.jsx                 # one composition per state
+      fixtures.js                # mock bookmarks, categories, tabs
+      state-names.js             # the eight names, shared with shots.mjs
+      vite.dev.config.js         # separate root, output in dev/dist
+      shots.mjs                  # builds, serves, screenshots via CDP
     tailwind.config.js
     vite.config.js
 ```
@@ -177,9 +179,11 @@ npm run dev:states     # harness at localhost:5174, ?state=list|empty|signed-out
 npm run shots          # builds the harness, screenshots every state with installed Chrome
 ```
 
-`shots.mjs` drives the local Chrome binary in headless mode with `--screenshot`, writing
-`dev/shots/<state>.png` at 400×600 plus a 2× variant for retina checking. No Playwright, no
-new dependency.
+`shots.mjs` builds the harness, serves `dev/dist` on a free port, and drives the local Chrome
+binary in headless mode over CDP — `--screenshot` alone cannot tell a rendered state from a
+blank one. It writes `dev/shots/<state>.png` at 400×600 plus a `<state>@2x.png` variant, checks
+the PNG dimensions, and exits non-zero if any state fails to mount, throws a console error or
+never loads its fonts. No Playwright, no new dependency.
 
 **Per-ticket verification** — all three, every time:
 
@@ -233,5 +237,5 @@ Updated as tickets land. `—` means planned, not written.
 | Filter + chips | `views/FilterBar.jsx` | planned |
 | Delete confirm | inside `views/BookmarkRow.jsx` | planned |
 | Keyboard | `hooks/useShortcuts.js` | planned |
-| Fixtures | `dev/states.jsx` | planned |
+| Fixtures | `dev/states.jsx`, `dev/shots.mjs` | landed in #2 (all eight states registered; previews here are replaced as their owning tickets land) |
 | Icons | `extension/icons/*` | planned |
