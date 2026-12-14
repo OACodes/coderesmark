@@ -53,6 +53,12 @@ Update this file after every meaningful implementation change.
   - Verified: build exits 0, bundle contains new UI strings, no dark/blue tokens or Google Fonts, fonts emitted to `dist/assets/` with relative URLs, signed-out/signed-in/overflow/keys screenshots inspected at 2×
   - Deliberate placeholders (removed by later tickets): disabled "Sign in" button (#3), empty signed-in body (#4/#6), static keys list (#9 adds hints + Esc order)
 
+- [x] **Ticket #1 review + fixes (2026-12-13)**
+  - Re-reviewed the built popup inside a real `chrome-extension://` context (CDP, Chrome 158): 400×600 frame, 44px header, both fonts loaded, overflow menu = "Sign out", keys popover inside the frame, no console errors
+  - Added `extension/popup/.gitignore` (`node_modules/`, `dist/`) — the extension had no ignore file, so vendor code and build output were stageable
+  - `background/index.js` now carries the API's `code` and HTTP `status` through error replies, so `BOOKMARK_DUPLICATE` is reachable by the popup (needed by #4)
+  - Narrowed `manifest.json` `web_accessible_resources` from `popup/dist/*` to `popup/dist/assets/*.woff2`; the popup page no longer has a web-accessible HTML context
+
 ## In Progress
 
 - [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 landed, ticket #2 next** (10 tickets total)
@@ -129,4 +135,5 @@ Update this file after every meaningful implementation change.
 - **Env file needed**: `api/.env.development.local` with PORT, NODE_ENV, MONGO_URI, REDIS_URL, JWT secrets, OPENAI_API_KEY
 - **2026-12-03**: frontend context rewritten (`ui-context.md`, `frontend-workflow.md`, `design-brief.md`, this tracker) and the redesign planned as 10 tickets.
 - **2026-12-03 (later)**: ticket #1 landed — paper shell, tokens, self-hosted fonts, header, state router; old dark `App.jsx` replaced. Build wiring fixed (it had been bundling a stale `popup/assets/` snapshot). Next: ticket #2 harness, which everything after it depends on for review evidence.
+- **2026-12-13**: ticket #1 review passed its acceptance criteria in a real extension context; three non-visual issues fixed (popup `.gitignore`, worker error `code`/`status` passthrough, narrowed `web_accessible_resources`). Ticket #2 starts only after sign-off.
 - **Teaching workspace**: `MISSION.md`, `RESOURCES.md`, `lessons/0001-ticket-to-merge.html`, `reference/0001-delivery-pipeline.html`, `learning-records/0001-ticket-to-merge-baseline.md`, `assets/lesson.css` (this machine's learning loop, not part of the extension build).

@@ -126,7 +126,10 @@ Notes that must survive into tickets:
   rendering badges, and let the row degrade to `ink-mute` rather than crash if it is absent.
 - Ticket 4 does not add the `⌘↵` hint and ticket 7 does not add the `/` glyph; both land in
   ticket 9 so shortcut affordances are designed in one place.
-- Ticket 10 is the only ticket allowed to touch `manifest.json`.
+- Ticket 10 owns the manifest icons. The only other sanctioned manifest edit is the ticket-#1
+  review fix that narrowed `web_accessible_resources` from the whole `popup/dist/` to the two
+  bundled woff2 fonts, so no page can iframe the popup as an extension context. Further
+  manifest changes need a ticket.
 
 ## 5. Verification
 
