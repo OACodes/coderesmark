@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,jsx}', './dev/**/*.{js,jsx}'],
   theme: {
     // Tokens only. The default palette is deliberately not available: every
     // colour in the popup comes from context/ui-context.md §2.

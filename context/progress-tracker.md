@@ -61,14 +61,21 @@ Update this file after every meaningful implementation change.
   - **Re-review 2026-12-13 (PR #11)**: a second click on `?`/`⋯` reopened the panel — the document `mousedown` closed it, then the trigger's `click` reopened it. `Popover` now ignores presses inside its anchoring wrapper; the `?` glyph is 14px, the overflow panel is `role="menu"` with an accessible name, and `lib/messages.js` surfaces `status` alongside `code`
   - Re-verified in the unpacked extension after the fix: both triggers toggle shut, `Esc` closes, 400×600 frame, 44px header, fonts `loaded`, zero console errors. PR #11 merged into `sprint-1/mvp`
 
+- [x] **Frontend ticket #2 — fixture harness + screenshots (2026-12-14)**
+  - `extension/popup/dev/` is its own Vite root (`vite.dev.config.js`, port 5174, output `dev/dist`, ignored) so nothing from it can enter the popup build
+  - `states.jsx` registers all eight states by name (`loading`, `signed-out`, `empty`, `list`, `filtered-empty`, `session-expired`, `offline`, `unsavable`), reusing the real `Header`/`SkeletonRows`/`SignInPanel`; `fixtures.js` holds six bookmarks, four categories, AI summaries and two tabs
+  - `npm run dev:states` serves the harness with an index of states; `npm run shots` builds it, serves it, and screenshots every state at 400×600 plus 2× (16 PNGs in `dev/shots/`)
+  - `shots.mjs` drives the installed Chrome over CDP, checks mount, console, fonts and PNG dimensions, and exits non-zero on failure (verified with a deliberately unknown state)
+  - Isolation verified: `npm run build` output is unchanged (`index.html`, `main.css`, `main.js`, two woff2) and contains no harness references; the manifest still exposes only the fonts
+  - Previews in `dev/` stand in for views owned by later tickets (#3/#4/#6/#7) and are replaced as those land
+
 ## In Progress
 
-- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 next** (10 tickets total)
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 in review, ticket #3 next** (10 tickets total)
 
 ## Next Up
 
-1. **Ticket #2 — fixture harness + screenshots** — `dev/` Vite root mounting every state at 400px, `npm run shots` via installed Chrome. This is the review surface every later ticket needs.
-2. **Ticket #3 — sign-in, session and offline** — replaces the disabled sign-in placeholder, owns the session model, adds `ErrorPanel`.
+1. **Ticket #3 — sign-in, session and offline** — replaces the disabled sign-in placeholder, owns the session model, adds `ErrorPanel`.
 3. **Ticket #4 — save card** — prefilled editable title, category select, tags, duplicate 409, unsavable pages.
 4. **Tickets #5/#6** — classification status line; bookmark rows and list.
 5. **Tickets #7/#8/#9** — filter and chips; inline delete; keyboard and `?`.
