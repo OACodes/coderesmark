@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CodeResMark</title>
+    <link rel="preload" href="./assets/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <!--
+      Critical structural CSS: prevents a wrong-sized or white frame before the
+      bundle's stylesheet lands. The colour here is the one exception to
+      "colour only in index.css / tailwind.config.js" (frontend-workflow §6).
+    -->
+    <style>
+      * { box-sizing: border-box; }
+      html, body, #root { width: 400px; height: 600px; }
+      html { background: #fbf8f1; color: #1c1a17; }
+      body { margin: 0; overflow: hidden; font-family: Inter, system-ui, sans-serif; }
+    </style>
+    <script type="module" src="./src/main.jsx"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
