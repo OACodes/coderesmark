@@ -35,6 +35,7 @@ export function sendMessage(type, payload = {}) {
 
         const error = new Error(response.message || 'Something went wrong.');
         if (response.code) error.code = response.code;
+        if (response.status) error.status = response.status;
         reject(error);
       });
     } catch (error) {

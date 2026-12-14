@@ -33,11 +33,16 @@ export default function Header({ signedIn, onSignOut }) {
             aria-expanded={open === 'keys'}
             onClick={() => setOpen(open === 'keys' ? null : 'keys')}
           >
-            <span aria-hidden="true" className="text-[13px] font-medium leading-none">
+            <span aria-hidden="true" className="text-[14px] font-medium leading-none">
               ?
             </span>
           </IconButton>
-          <Popover open={open === 'keys'} onClose={close} className="w-[232px] p-2">
+          <Popover
+            open={open === 'keys'}
+            onClose={close}
+            label="Keyboard shortcuts"
+            className="w-[232px] p-2"
+          >
             <p className="text-micro uppercase text-ink-mute">Keyboard</p>
             <dl className="mt-2 space-y-1.5">
               {KEYS.map(({ keys, label }) => (
@@ -69,22 +74,26 @@ export default function Header({ signedIn, onSignOut }) {
             >
               <MoreHorizontal size={14} strokeWidth={1.5} aria-hidden="true" />
             </IconButton>
-            <Popover open={open === 'menu'} onClose={close} className="w-[168px]">
-              <div role="menu" aria-label="More">
-                <Button
-                  role="menuitem"
-                  variant="quiet"
-                  align="start"
-                  hoverFill="paper"
-                  className="w-full"
-                  onClick={() => {
-                    close();
-                    onSignOut();
-                  }}
-                >
-                  Sign out
-                </Button>
-              </div>
+            <Popover
+              open={open === 'menu'}
+              onClose={close}
+              role="menu"
+              label="More"
+              className="w-[168px]"
+            >
+              <Button
+                role="menuitem"
+                variant="quiet"
+                align="start"
+                hoverFill="paper"
+                className="w-full"
+                onClick={() => {
+                  close();
+                  onSignOut();
+                }}
+              >
+                Sign out
+              </Button>
             </Popover>
           </div>
         )}

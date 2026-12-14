@@ -58,10 +58,12 @@ Update this file after every meaningful implementation change.
   - Added `extension/popup/.gitignore` (`node_modules/`, `dist/`) — the extension had no ignore file, so vendor code and build output were stageable
   - `background/index.js` now carries the API's `code` and HTTP `status` through error replies, so `BOOKMARK_DUPLICATE` is reachable by the popup (needed by #4)
   - Narrowed `manifest.json` `web_accessible_resources` from `popup/dist/*` to `popup/dist/assets/*.woff2`; the popup page no longer has a web-accessible HTML context
+  - **Re-review 2026-12-13 (PR #11)**: a second click on `?`/`⋯` reopened the panel — the document `mousedown` closed it, then the trigger's `click` reopened it. `Popover` now ignores presses inside its anchoring wrapper; the `?` glyph is 14px, the overflow panel is `role="menu"` with an accessible name, and `lib/messages.js` surfaces `status` alongside `code`
+  - Re-verified in the unpacked extension after the fix: both triggers toggle shut, `Esc` closes, 400×600 frame, 44px header, fonts `loaded`, zero console errors. PR #11 merged into `sprint-1/mvp`
 
 ## In Progress
 
-- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 landed, ticket #2 next** (10 tickets total)
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 next** (10 tickets total)
 
 ## Next Up
 
