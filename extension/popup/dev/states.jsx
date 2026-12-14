@@ -110,9 +110,10 @@ const STATE_DEFINITIONS = [
   {
     name: 'empty',
     label: 'Signed in, no bookmarks',
-    note: 'Preview; save card and empty state land in #4/#6',
+    note: 'Preview; save card lands in #4, empty state in #6',
     render: () => (
       <Frame state="empty">
+        <CardPreview tab={currentTab} />
         <Message title="Nothing saved yet." body="Save this page to start your archive." />
       </Frame>
     ),
