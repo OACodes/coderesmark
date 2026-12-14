@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:states": "vite --config dev/vite.dev.config.js",
     "build": "vite build",
+    "shots": "node dev/shots.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
