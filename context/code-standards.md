@@ -158,9 +158,9 @@ api/
 | `QUERY_REQUIRED` | 400 | Empty search query |
 | `UNCATEGORIZED_MISSING` | 500 | Seed didn't run |
 
-## Styling (Frontend — Not Yet Applicable)
+## Styling (Frontend)
 
-> **Note**: No frontend code exists yet. The browser extension (`extension/`) is scaffolded but all source files are empty. This section will be populated when frontend implementation begins. See `ui-context.md` for design tokens (also not yet defined).
+> **Note**: The popup exists and is being rebuilt against `context/ui-context.md`, which is the authority for tokens, type, components and states. `context/frontend-workflow.md` covers the build and review loop. In short: Tailwind tokens only (no hex in components), six hand-rolled primitives, CSS transitions, no dark variants, no component library. ESLint/Prettier are not configured for `extension/` yet; do not introduce them mid-redesign.
 
 ## Protected Files (Do Not Modify Without Explicit Instruction)
 

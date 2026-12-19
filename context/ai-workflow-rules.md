@@ -38,6 +38,12 @@ Do not modify the following unless explicitly instructed:
 - `api/src/utils/AppError.js` — error class contract; changes affect all error handling
 - Generated files (none yet — if migrations, codegen, or build artifacts appear, protect them)
 
+## Commit and PR Attribution
+
+- **The sole author is Oreoluwa.** Commit messages, PR bodies, issues and docs carry no AI
+  co-author trailer, no `Co-Authored-By:` line, no "Generated with …" footer, and no AI
+  attribution of any kind, even when the change was produced with an AI tool.
+
 ## Keeping Docs in Sync
 
 Update the relevant context file whenever implementation changes:

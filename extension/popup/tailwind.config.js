@@ -30,6 +30,7 @@ export default {
     // context/ui-context.md §3. Sizes are absolute; the floor is 10.5px.
     fontSize: {
       wordmark: ['15px', { lineHeight: '18px', fontWeight: '600' }],
+      'card-title': ['17px', { lineHeight: '23px', fontWeight: '500' }],
       title: ['15px', { lineHeight: '19px', fontWeight: '500' }],
       row: ['14.5px', { lineHeight: '19px', fontWeight: '500' }],
       body: ['13px', { lineHeight: '18px' }],
