@@ -17,8 +17,8 @@
 The popup is a sheet of cream paper with ink on it. There are no cards floating on a
 background, no shadows doing the work of separation, no colour used for decoration. Structure
 comes from hairlines and from type, not from boxes. One highlighter yellow is the only
-saturated element on screen and it appears in three places only: the Save button, the saved
-tick, and the keyboard focus ring.
+saturated element on screen and it appears only as the Save button fill, the saved tick,
+the pending status dot, and the mark's band.
 
 This is a reading surface, not a dashboard. If a screen could be a page in a well-set book, it
 is right. If it looks like an admin panel, it is wrong.
@@ -42,34 +42,33 @@ All colour lives in CSS custom properties on `:root` and is mirrored into
 | Hairline / divider | `rule` | `--rule` | `#E7DFD1` |
 | Ink (primary text, Save button text) | `ink` | `--ink` | `#1C1A17` |
 | Secondary text (labels, host, status) | `ink-soft` | `--ink-soft` | `#5F574B` |
-| Muted text (placeholders, disabled) | `ink-mute` | `--ink-mute` | `#8C8375` |
+| Muted text (disabled glyphs) | `ink-mute` | `--ink-mute` | `#8C8375` |
 | Metadata text that must pass AA | `ink-quiet` | `--ink-quiet` | `#6F675A` |
 | Highlighter | `marker` | `--marker` | `#E8B84B` |
 | Highlighter wash (selection, flash) | `marker-wash` | `--marker-wash` | `#F5EAD3` |
 | Destructive | `clay` | `--clay` | `#B4462E` |
 
 **Derived token, deliberate**: `ink-quiet` exists because `#8C8375` on `#FBF8F1` is 3.5:1 and
-fails AA at 11.5px. `ink-mute` is therefore restricted to placeholder text and disabled
-glyphs; anything a user must read at 11.5px uses `ink-quiet`. Do not "simplify" the two into
-one.
+fails AA at 11.5px. `ink-mute` is therefore restricted to disabled glyphs; placeholder text
+and anything a user must read uses `ink-quiet`. Do not "simplify" the two into one.
 
 **Usage rules**
 
-- Success is not green. A saved bookmark is marked with `marker`; a classified one with the
-  category dot. Error is `clay`, and only for errors.
+- Success is not green. A saved bookmark is marked with `marker`; classification state is
+  carried by the status line and its status dot. Error is `clay`, and only for errors.
 - `marker` at full strength is used only as a **fill behind ink text** (Save button, 9.4:1) and
   as the saved tick. It is 1.7:1 against paper, so it is never body text, never an icon colour,
   and never the only cue in an indicator: focus rings and the keyboard selection bar are `ink`,
-  and the category dot carries a name beside it. Everything else that wants yellow uses
+  and every status dot sits beside its text. Everything else that wants yellow uses
   `marker-wash`.
 - Selection (`::selection`) is `marker-wash` with `ink` text.
 - Scrollbars are 8px, `rule` thumb on `paper`, no track.
 
-**Category colours** come from the API as free-form hex (`category.color`). They are rendered
-as a 7px dot only, never as text colour, badge background, or border. A category hex passes
-through `oklchClamp()` in `src/lib/color.js`: convert to OKLCH, clamp chroma to ≤ 0.13 and
-lightness to 0.55–0.75, convert back. Unparseable hex falls back to `ink-mute`. The category
-name is always `ink`.
+**Category colours are not rendered.** The API still sends `category.color` as free-form hex,
+but the popup ignores it. Category names appear as plain `ink` text in rows and category
+chips, with no colour dot. This removes the clay-coloured "Reading" dot and the
+indistinguishable brown-grey dots found in the design review. The category name carries the
+information.
 
 ## 3. Typography
 
@@ -80,8 +79,9 @@ open.
 | Role | Family | Token | Size / line | Weight |
 | --- | --- | --- | --- | --- |
 | Popup wordmark | Newsreader | `font-serif` | 15 / 18 | 600 |
-| Card title, section headline | Newsreader | `font-serif` | 15 / 19 | 500 |
-| Row title | Newsreader | `font-serif` | 14.5 / 19 | 500 |
+| Card title | Newsreader | `font-serif` `text-card-title` | 17 / 23 | 500 |
+| Section headline, empty-state sentence | Newsreader | `font-serif` `text-title` | 15 / 19 | 500 |
+| Row title | Newsreader | `font-serif` `text-row` | 14.5 / 19 | 500 |
 | Row summary | Inter | `font-sans` | 11.5 / 15 | 400 |
 | Body, fields, buttons | Inter | `font-sans` | 13 / 18 | 400–500 |
 | Metadata (host · time · category) | Inter | `font-sans` | 11.5 / 16 | 400 |
@@ -114,6 +114,9 @@ in place (relative times, counts).
 
 Fixed dimensions: header 44px, save card content min 84px, status line 18px (always reserved),
 filter input 32px, category chip row 30px, bookmark row min 64px.
+
+**Zoom:** the fixed 400×600 canvas is a platform constraint. At high browser zoom the popup
+clips instead of reflowing. This is accepted and documented; no fluid layout is added.
 
 ## 5. Radii, borders, elevation
 
@@ -166,7 +169,7 @@ elements.
 | `IconButton` | `ghost` | 28×28, 14px lucide icon, `ink-mute` → `ink` on hover |
 | `Field` | `text`, `search`, `tags` | 32px, `paper` fill inside card (which is `raised`), 1px `rule`, 3px radius |
 | `Select` | native `<select>` styled | custom chevron via background SVG, 32px |
-| `Dot` | `category`, `status` | 7px; `status` pulses only while `pending` |
+| `Dot` | `status` | 7px; pulses only while `pending` |
 | `Popover` | anchored, dismiss on `Esc` / outside click | used by the `?` keys panel and the overflow menu |
 
 Views in `src/views/`: `Header`, `SignInPanel`, `SaveCard`, `StatusLine`, `FilterBar`,
@@ -177,7 +180,7 @@ Views in `src/views/`: `Header`, `SignInPanel`, `SaveCard`, `StatusLine`, `Filte
 ```
 ┌──────────────────────────────────────────────────┐
 │ Building a compiler in Rust               ↗  ⌫   │  serif 14.5, 1 line, ellipsis
-│ github.com · 2h ago · ● Systems                  │  11.5 ink-quiet, tabular time
+│ github.com · 2h ago · Systems                    │  11.5 ink-quiet, tabular time
 │ A from-scratch tutorial covering lexing…          │  11.5 ink-soft, 1 line clamp
 └──────────────────────────────────────────────────┘
 ```
@@ -205,7 +208,8 @@ Views in `src/views/`: `Header`, `SignInPanel`, `SaveCard`, `StatusLine`, `Filte
 - Save is the only `marker`-filled control on screen. On success it becomes a quiet "Saved ✓"
   state; editing any field resets it.
 - Unsavable pages (`chrome://`, `chrome-extension://`, `about:`, `edge://`, `file:`) render the
-  card with Save disabled and one `ink-soft` line: "This page can't be saved."
+  card with the control row replaced by one `ink-soft` line: "This page can't be saved." No
+  disabled Save button or live category control is shown.
 
 ### Status line
 
@@ -231,14 +235,17 @@ Every state below is a first-class screen, mounted in the fixture harness.
 
 | State | Treatment |
 | --- | --- |
-| Loading | Paper, header visible, 3 static skeleton rows in `raised` (no shimmer), no spinner |
-| Signed out | Centered panel: 28px mark, serif "Sign in to your archive", email + password fields, `marker` "Sign in" button, inline `clay` error; sign-in happens inside the popup |
+| Loading | Paper, header visible, 3 static skeleton rows outlined in `rule` on `paper` (no filled blocks, no shimmer), no spinner |
+| Signed out | Centered panel: 32px mark, serif "Sign in to your archive", orientation line "Sign in to sync the pages you save.", email + password fields, `marker` "Sign in" button, inline `clay` error; sign-in happens inside the popup |
 | Signed in, no bookmarks | Serif "Nothing saved yet." + `ink-soft` "Save this page to start your archive." Card sits above it |
 | List | Rows as specified |
 | Filtered to nothing | Serif `No matches for "x".` + quiet "Clear filter" |
-| Session expired | Full-panel `ErrorPanel`: "Your session ended." + "Sign in again" |
-| Offline / API unreachable | Full-panel `ErrorPanel`: "Can't reach CodeResMark." + "Retry" + `ink-mute` "Check your connection." |
-| Unsavable page | Save card with disabled Save + explanation; list still usable |
+| Session expired | Full-panel `ErrorPanel` with a 7px `clay` dot above the headline: "Your session ended." + "Sign in again" |
+| Offline / API unreachable | Full-panel `ErrorPanel` with a 7px `clay` dot above the headline: "Can't reach CodeResMark." + "Retry" + `ink-quiet` "Check your connection." |
+| Unsavable page | Save card with the control row replaced by the explanation; list still usable |
+
+Empty and filtered-empty messages anchor under the card with a 56px top margin inside a 280px
+measure. Session-expired and offline have no card, so they stay centred in the panel.
 
 `ErrorPanel` replaces the list and filter area only. The header stays, so sign-out and the keys
 panel remain reachable.
@@ -259,7 +266,7 @@ Discoverability (approved option c — no footer, no toast, no first-run tutoria
 
 1. `⌘↵` is printed in the Save button's trailing edge in micro style at 60% opacity, appearing
    on card hover/focus.
-2. A `/` glyph sits inside the filter placeholder, right-aligned in `ink-mute`.
+2. A `/` glyph sits inside the filter placeholder, right-aligned in `ink-quiet`.
 3. A 14px `?` `IconButton` in the header (left of the overflow menu) opens the `Popover`
    listing all five keys. `?` is ignored while a text field has focus so it never fights
    typing.
@@ -324,8 +331,14 @@ only what happened.
 
 Tracked in `context/progress-tracker.md`; resolve there before building on them.
 
-- Where does a new user register? The API has `POST /auth/register` but the popup shows sign-in
-  only, and the web dashboard is out of scope.
+- Where does a new user register? **Decided 2026-12-19:** the popup is sign-in only this
+  sprint; it shows no registration path. The API still has `POST /auth/register`, and the web
+  dashboard is out of scope. Revisit in Sprint 2.
+- Category colour dots: **Decided 2026-12-19:** category dots are dropped from rows and chips;
+  category names are plain `ink` text and `category.color` is not rendered.
+- Signed-out mark: **Decided 2026-12-19:** the mark is 32px, not 28px.
+- Zoom clipping: **Decided 2026-12-19:** the fixed 400×600 canvas is accepted as a platform
+  limit; high zoom may clip and is documented, not reflowed.
 - `settings.defaultView` is still persisted by the API and now ignored. Remove it in a later
   sprint rather than migrating it.
 - Category ordering in the chip row is API order; no user-defined ordering exists yet.

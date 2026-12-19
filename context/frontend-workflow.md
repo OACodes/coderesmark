@@ -41,7 +41,6 @@ extension/
       lib/
         messages.js              # thin wrapper over chrome.runtime.sendMessage
         format.js                # relative time, hostname, clamp helpers
-        color.js                 # oklchClamp()
       hooks/
         useSession.js            # auth status, sign in, sign out
         useBookmarks.js          # list, save, delete, classify polling
@@ -148,6 +147,7 @@ status    : { kind, text }       (drives StatusLine)
   8px scrollbar in `rule`.
 - Focus: `:focus-visible` gets a 2px `ink` ring with 2px offset. Never `outline: none` without
   a replacement, and never a `marker` ring (1.7:1 on paper).
+- Placeholder text uses `ink-quiet`; `ink-mute` is reserved for disabled glyphs only.
 - The one exception to "colour only in `index.css` / `tailwind.config.js`" is the critical
   `<style>` block in `index.html`. It exists to stop a white flash before the bundle's CSS
   lands; keep it structural and use the token values, nothing else.
@@ -175,7 +175,7 @@ and the popup closes on blur.
 state from `ui-context.md` §8 at exactly 400px wide with mock props and no `chrome.*` access.
 
 ```
-npm run dev:states     # harness at localhost:5174, ?state=list|empty|signed-out|…
+npm run dev:states     # harness at localhost:5174 (or the next free port), ?state=list|empty|signed-out|…
 npm run shots          # builds the harness, screenshots every state with installed Chrome
 ```
 

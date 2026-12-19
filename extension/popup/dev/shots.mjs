@@ -200,20 +200,28 @@ try {
 
       let ready = null;
       for (let attempt = 0; attempt < 60; attempt += 1) {
-        ready = await evaluate(
-          sessionId,
-          `(() => ({
-            mounted: !!document.querySelector('[data-harness-state]'),
-            error: document.querySelector('[data-harness-error]')?.textContent?.trim() || null,
-            fonts: document.fonts.status,
-            bodyWidth: document.body.getBoundingClientRect().width,
-          }))()`
-        );
+        try {
+          ready = await evaluate(
+            sessionId,
+            `(() => ({
+              mounted: !!document.querySelector('[data-harness-state]'),
+              state: document.querySelector('[data-harness-state]')?.getAttribute('data-harness-state') || null,
+              error: document.querySelector('[data-harness-error]')?.textContent?.trim() || null,
+              fonts: document.fonts?.status || 'loading',
+              bodyWidth: document.body ? document.body.getBoundingClientRect().width : 0,
+            }))()`
+          );
+        } catch {
+          // The new document may not have an execution context yet.
+          await sleep(150);
+          continue;
+        }
         if (ready.error) throw new Error(ready.error);
-        if (ready.mounted && ready.fonts === 'loaded') break;
+        if (ready.mounted && ready.fonts === 'loaded' && ready.bodyWidth > 0) break;
         await sleep(150);
       }
       if (!ready?.mounted) throw new Error('state did not mount');
+      if (ready.state !== state) throw new Error(`mounted ${ready.state} instead of ${state}`);
       if (ready.fonts !== 'loaded') throw new Error(`fonts not loaded (${ready.fonts})`);
       if (Math.round(ready.bodyWidth) !== 400) throw new Error(`body is ${ready.bodyWidth}px wide, expected 400`);
 

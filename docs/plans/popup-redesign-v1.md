@@ -55,8 +55,8 @@ Full detail is in `ui-context.md`; this is the shape a ticket author needs.
   self-hosted woff2, 10.5px floor.
 - **Structure**: hairlines, not cards. Save card is the only `raised` surface. One shadow
   exists, on the keys popover and the overflow menu.
-- **Rows**: serif title (1 line), host · relative time · category dot + name, one clamped AI
-  summary line. No tags. Actions on hover/focus. Click opens in a new tab.
+- **Rows**: serif title (1 line), host · relative time · category name (no colour dot), one
+  clamped AI summary line. No tags. Actions on hover/focus. Click opens in a new tab.
 - **Save card**: editable serif title, host, category select, collapsed `+ tags`, marker Save
   button, then an always-reserved 18px status line.
 - **Status line**: `Saving…` → `Saved · Reading the page…` (pulsing marker dot) →
@@ -78,9 +78,9 @@ Full detail is in `ui-context.md`; this is the shape a ticket author needs.
 | References | Readwise Reader (primary feel), Raindrop (mechanics only, palette rejected), Bear (type craft), Are.na parked for a possible later block-grid |
 | Type | Newsreader + Inter, OFL, self-hosted woff2 in the extension; no Google Fonts |
 | Structure | One scrolling surface; save card on top, filter + list beneath; no view switching |
-| Rows | Rich: serif title, host · time, category dot, one clamp of AI summary; no tags |
+| Rows | Rich: serif title, host · time, category name (no dot), one clamp of AI summary; no tags |
 | Views | Grid dropped entirely; persisted `settings.defaultView` ignored, not migrated |
-| Category colour | Dot only, 7px, hex through an OKLCH chroma/lightness clamp |
+| Category colour | Not rendered. Category names are plain `ink` text in rows and chips; `category.color` is ignored |
 | Canvas | 400×600 |
 | Filtering | Local over the ≤100 loaded bookmarks; server search deferred (see §6) |
 | Stack | React 18 + Vite 5 + Tailwind 3 + tokens + six primitives + CSS transitions; `lucide-react` is the only new dependency |
@@ -90,7 +90,8 @@ Full detail is in `ui-context.md`; this is the shape a ticket author needs.
 | Delete | Inline two-step confirmation inside the row; no undo, no `confirm()` |
 | Errors | Inline under the card for save errors; full-panel offline and session-expired states with retry |
 | Keyboard | The five keys above, minimal by design |
-| Signed out | In-popup sign-in panel, no redirect, no marketing |
+| Signed out | In-popup sign-in panel with 32px mark and orientation line, no redirect, no marketing |
+| Zoom | Fixed 400×600 canvas clips at high zoom; accepted as a platform limit |
 | Unsavable pages | Save disabled with one sentence of explanation; list still usable |
 | Shortcut discovery | In-place hints (`⌘↵` on the button, `/` in the field) plus a `?` header popover |
 | Docs | `ui-context.md` and `frontend-workflow.md` rewritten first, then tickets |
@@ -108,7 +109,7 @@ to the harness so review stays honest. Blockers are real gates, not ordering pre
 | 3 | Sign-in and session | 2 | Signed-out panel with inline form, login through the background worker, inline error copy, sign-out in the overflow menu, session-expired and offline panels with retry. |
 | 4 | Save card | 3 | Prefilled editable title, host, category select, revealed tags field, save with `⌘↵`, duplicate 409 handled, unsavable pages disabled, inline save errors, new row prepended. |
 | 5 | Classification status | 4 | The status line's full copy set, pending pulse, 2s/5s/10s refetch, classified and failed outcomes, pending dot available to rows. |
-| 6 | Bookmark rows and list | 4 | Rich rows, hairlines, open in new tab, relative time, category dot with OKLCH clamp, pending dot, loading skeleton and empty state. |
+| 6 | Bookmark rows and list | 4 | Rich rows, hairlines, open in new tab, relative time, category name with no dot, pending status dot, outlined loading skeleton and empty state. |
 | 7 | Filter | 6 | `/` focus, local search over title/summary/tags/host, category chip row, filtered-empty state, clear. |
 | 8 | Delete | 6 | Inline confirm strip, `DELETE_BOOKMARK`, optimistic removal with rollback on failure, no layout jump. |
 | 9 | Keyboard and `?` | 7, 8 | Row selection, `↑↓`, `↵`, `Esc` unwinding, focus rings, the `?` keys popover, and the two in-place shortcut hints. |
@@ -121,9 +122,10 @@ Notes that must survive into tickets:
 - Ticket 1 deletes `extension/popup/prototype-auth.html` and `prototype-auth-v2.html`; they
   describe a dark UI that no longer exists.
 - Ticket 3 owns the session model; nothing later invents its own auth handling.
-- Ticket 6 reads the populated `category` object (`name`, `color`). The current `App.jsx` reads
-  `categoryId`, which does not exist on the document — verify the populated shape before
-  rendering badges, and let the row degrade to `ink-mute` rather than crash if it is absent.
+- Ticket 6 reads the populated `category` object (`name` only; `color` is ignored). The
+  current `App.jsx` reads `categoryId`, which does not exist on the document — verify the
+  populated shape before rendering the name, and let the row degrade to `ink-quiet` rather
+  than crash if it is absent.
 - Ticket 4 does not add the `⌘↵` hint and ticket 7 does not add the `/` glyph; both land in
   ticket 9 so shortcut affordances are designed in one place.
 - Ticket 10 owns the manifest icons. The only other sanctioned manifest edit is the ticket-#1
@@ -172,8 +174,8 @@ as tested that was only compiled.
 
 ## 8. Open questions
 
-- Where does a new user register? There is no registration surface in the extension and the web
-  dashboard is out of scope.
+- Where does a new user register? Decided 2026-12-19: the popup is sign-in only this sprint;
+  there is no registration surface in the extension and the web dashboard is out of scope.
 - Should the popup remember the last chosen category? No persisted setting exists for it, and
   the backend is frozen this sprint, so it does not.
 - Category chips scroll in API order; is user-defined ordering wanted later?

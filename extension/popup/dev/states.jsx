@@ -27,61 +27,65 @@ function Frame({ state, signedIn = true, children }) {
 
 function RowPreview({ bookmark }) {
   return (
-    <article className="border-b border-rule px-4 py-3">
-      <h3 className="truncate font-serif text-row text-ink">{bookmark.title}</h3>
+    <li className="border-b border-rule px-4 py-3">
+      <p className="truncate font-serif text-row text-ink">{bookmark.title}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-meta text-ink-quiet">
         <span>{bookmark.host}</span>
         <span aria-hidden="true">·</span>
         <span>{bookmark.time}</span>
         <span aria-hidden="true">·</span>
-        <span className="inline-flex items-center gap-1">
-          <span
-            aria-hidden="true"
-            className="h-[7px] w-[7px] rounded-dot"
-            style={{ background: bookmark.category.color }}
-          />
-          {bookmark.category.name}
-        </span>
+        <span className="text-ink">{bookmark.category.name}</span>
       </p>
       <p className="mt-1 truncate text-summary text-ink-soft">{bookmark.summary}</p>
-    </article>
+    </li>
   );
 }
 
 function ListPreview({ items = bookmarks }) {
   return (
-    <div>
+    <ul aria-label="Saved bookmarks">
       {items.map((bookmark) => (
         <RowPreview key={bookmark.id} bookmark={bookmark} />
       ))}
-    </div>
+    </ul>
   );
 }
 
-function Message({ title, body, children }) {
-  return (
-    <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+function Message({ title, body, children, centered = false, error = false, quietBody = false }) {
+  const content = (
+    <div className="mx-auto max-w-[280px] px-6 text-center">
+      {error && (
+        <span aria-hidden="true" className="mx-auto mb-2 block h-[7px] w-[7px] rounded-dot bg-clay" />
+      )}
       <h1 className="font-serif text-title text-ink">{title}</h1>
-      {body && <p className="mt-1.5 text-body text-ink-soft">{body}</p>}
+      {body && (
+        <p className={`mt-1.5 text-body ${quietBody ? 'text-ink-quiet' : 'text-ink-soft'}`}>
+          {body}
+        </p>
+      )}
       {children}
     </div>
   );
+
+  if (centered) return <div className="flex h-full items-center justify-center">{content}</div>;
+  return <div className="mt-14 pb-8">{content}</div>;
 }
 
 function CardPreview({ tab, savable = true }) {
   return (
     <section className="m-4 rounded-panel border border-rule bg-raised p-3">
-      <h2 className="font-serif text-title text-ink">{tab.title}</h2>
+      <h2 className="font-serif text-card-title text-ink">{tab.title}</h2>
       <p className="mt-0.5 text-meta text-ink-quiet">{tab.host}</p>
-      <div className="mt-3 flex items-center gap-2">
-        <span className="flex h-8 flex-1 items-center rounded-control border border-rule bg-paper px-2 text-body text-ink-soft">
-          {categories[3].name}
-        </span>
-        <Button variant="primary" disabled={!savable}>
-          Save
-        </Button>
-      </div>
-      {!savable && <p className="mt-2 text-meta text-ink-soft">This page can&apos;t be saved.</p>}
+      {savable ? (
+        <div className="mt-3 flex items-center gap-2">
+          <span className="flex h-8 flex-1 items-center rounded-control border border-rule bg-paper px-2 text-body text-ink-soft">
+            {categories[3].name}
+          </span>
+          <Button variant="primary">Save</Button>
+        </div>
+      ) : (
+        <p className="mt-3 text-meta text-ink-soft">This page can&apos;t be saved.</p>
+      )}
     </section>
   );
 }
@@ -100,7 +104,7 @@ const STATE_DEFINITIONS = [
   {
     name: 'signed-out',
     label: 'Signed out',
-    note: 'Real shell; SignInPanel placeholder from ticket #1 (form lands in #3)',
+    note: 'Real shell; SignInPanel from ticket #1 (form lands in #3)',
     render: () => (
       <Frame state="signed-out" signedIn={false}>
         <SignInPanel />
@@ -150,7 +154,7 @@ const STATE_DEFINITIONS = [
     note: 'Preview; ErrorPanel and session model land in #3',
     render: () => (
       <Frame state="session-expired">
-        <Message title="Your session ended.">
+        <Message title="Your session ended." centered error>
           <Button variant="primary" className="mt-4">
             Sign in again
           </Button>
@@ -164,7 +168,13 @@ const STATE_DEFINITIONS = [
     note: 'Preview; ErrorPanel lands in #3',
     render: () => (
       <Frame state="offline">
-        <Message title="Can't reach CodeResMark." body="Check your connection.">
+        <Message
+          title="Can't reach CodeResMark."
+          body="Check your connection."
+          centered
+          error
+          quietBody
+        >
           <Button variant="primary" className="mt-4">
             Retry
           </Button>
@@ -175,7 +185,7 @@ const STATE_DEFINITIONS = [
   {
     name: 'unsavable',
     label: 'Unsavable page',
-    note: 'Preview; card disabled state lands in #4',
+    note: 'Preview; control-row removal lands in #4',
     render: () => (
       <Frame state="unsavable">
         <CardPreview tab={unsavableTab} savable={false} />
