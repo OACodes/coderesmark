@@ -41,7 +41,6 @@ extension/
       lib/
         messages.js              # thin wrapper over chrome.runtime.sendMessage
         format.js                # relative time, hostname, clamp helpers
-        color.js                 # oklchClamp()
       hooks/
         useSession.js            # auth status, sign in, sign out
         useBookmarks.js          # list, save, delete, classify polling
@@ -54,11 +53,13 @@ extension/
         StatusLine.jsx    FilterBar.jsx    BookmarkRow.jsx
         EmptyState.jsx    ErrorPanel.jsx
     dev/                         # fixture harness — never shipped in dist
-      index.html
-      main.jsx
-      states.jsx
-      vite.dev.config.js
-      shots.mjs
+      index.html                 # harness document, 400px wide
+      main.jsx                   # ?state=<name> router, index otherwise
+      states.jsx                 # one composition per state
+      fixtures.js                # mock bookmarks, categories, tabs
+      state-names.js             # the eight names, shared with shots.mjs
+      vite.dev.config.js         # separate root, output in dev/dist
+      shots.mjs                  # builds, serves, screenshots via CDP
     tailwind.config.js
     vite.config.js
 ```
@@ -146,6 +147,7 @@ status    : { kind, text }       (drives StatusLine)
   8px scrollbar in `rule`.
 - Focus: `:focus-visible` gets a 2px `ink` ring with 2px offset. Never `outline: none` without
   a replacement, and never a `marker` ring (1.7:1 on paper).
+- Placeholder text uses `ink-quiet`; `ink-mute` is reserved for disabled glyphs only.
 - The one exception to "colour only in `index.css` / `tailwind.config.js`" is the critical
   `<style>` block in `index.html`. It exists to stop a white flash before the bundle's CSS
   lands; keep it structural and use the token values, nothing else.
@@ -173,13 +175,15 @@ and the popup closes on blur.
 state from `ui-context.md` §8 at exactly 400px wide with mock props and no `chrome.*` access.
 
 ```
-npm run dev:states     # harness at localhost:5174, ?state=list|empty|signed-out|…
+npm run dev:states     # harness at localhost:5174 (or the next free port), ?state=list|empty|signed-out|…
 npm run shots          # builds the harness, screenshots every state with installed Chrome
 ```
 
-`shots.mjs` drives the local Chrome binary in headless mode with `--screenshot`, writing
-`dev/shots/<state>.png` at 400×600 plus a 2× variant for retina checking. No Playwright, no
-new dependency.
+`shots.mjs` builds the harness, serves `dev/dist` on a free port, and drives the local Chrome
+binary in headless mode over CDP — `--screenshot` alone cannot tell a rendered state from a
+blank one. It writes `dev/shots/<state>.png` at 400×600 plus a `<state>@2x.png` variant, checks
+the PNG dimensions, and exits non-zero if any state fails to mount, throws a console error or
+never loads its fonts. No Playwright, no new dependency.
 
 **Per-ticket verification** — all three, every time:
 
@@ -233,5 +237,5 @@ Updated as tickets land. `—` means planned, not written.
 | Filter + chips | `views/FilterBar.jsx` | planned |
 | Delete confirm | inside `views/BookmarkRow.jsx` | planned |
 | Keyboard | `hooks/useShortcuts.js` | planned |
-| Fixtures | `dev/states.jsx` | planned |
+| Fixtures | `dev/states.jsx`, `dev/shots.mjs` | landed in #2 (all eight states registered; previews here are replaced as their owning tickets land) |
 | Icons | `extension/icons/*` | planned |
