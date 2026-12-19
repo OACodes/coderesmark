@@ -62,12 +62,37 @@ Update this file after every meaningful implementation change.
   - Re-verified in the unpacked extension after the fix: both triggers toggle shut, `Esc` closes, 400×600 frame, 44px header, fonts `loaded`, zero console errors. PR #11 merged into `sprint-1/mvp`
 
 - [x] **Frontend ticket #2 — fixture harness + screenshots (2026-12-14)**
-  - `extension/popup/dev/` is its own Vite root (`vite.dev.config.js`, port 5174, output `dev/dist`, ignored) so nothing from it can enter the popup build
+  - `extension/popup/dev/` is its own Vite root (`vite.dev.config.js`, port 5174 or the next free port, output `dev/dist`, ignored) so nothing from it can enter the popup build
   - `states.jsx` registers all eight states by name (`loading`, `signed-out`, `empty`, `list`, `filtered-empty`, `session-expired`, `offline`, `unsavable`), reusing the real `Header`/`SkeletonRows`/`SignInPanel`; `fixtures.js` holds six bookmarks, four categories, AI summaries and two tabs
   - `npm run dev:states` serves the harness with an index of states; `npm run shots` builds it, serves it, and screenshots every state at 400×600 plus 2× (16 PNGs in `dev/shots/`)
   - `shots.mjs` drives the installed Chrome over CDP, checks mount, console, fonts and PNG dimensions, and exits non-zero on failure (verified with a deliberately unknown state)
   - Isolation verified: `npm run build` output is unchanged (`index.html`, `main.css`, `main.js`, two woff2) and contains no harness references; the manifest still exposes only the fonts
   - Previews in `dev/` stand in for views owned by later tickets (#3/#4/#6/#7) and are replaced as those land
+
+- [x] **Popup P1 fixes + Impeccable setup (2026-12-19)**
+  - Added the `card-title` token (17/23, weight 500) to `tailwind.config.js` and `context/ui-context.md` §3; the save card title now leads the row titles
+  - Anchored empty and filtered-empty messages under the card with `mt-14` and a 280px measure; full-panel centring stays only for session-expired and offline, which have no card
+  - Signed-out shell now shows an orientation sentence ("Sign in to sync the pages you save.") and no disabled placeholder; fields and submit remain ticket #3
+  - Loading state now has `role="status"` text ("Loading your archive…") while the skeleton blocks stay `aria-hidden`
+  - List preview now uses `ul` / `li` with an accessible name instead of `h3` items with no parent heading
+  - Registration decision recorded: the popup is sign-in only this sprint, with no registration path
+  - Impeccable setup finished: global install (v4.13.16), project skill updated, `PRODUCT.md`, `DESIGN.md` and `.impeccable/design.json` written, design hook enabled and wired for `.claude`
+  - Verified: `npm run build` exits 0; `npm run shots` regenerated all 16 PNGs in `dev/shots/`; changed states inspected
+
+- [x] **Ticket #2 two-axis review fixes (2026-12-19)**
+  - Isolation: the popup's Tailwind config no longer scans `dev/`; the harness has its own `dev/tailwind.dev.config.js` and `dev/postcss.config.js`, so shipped `dist/assets/main.css` carries no dev-only classes (`.mt-14` is gone)
+  - `dev/index.html` no longer repeats hex colours; the base layer in `index.css` supplies the frame and tokens. `dev/vite.dev.config.js` imports `node:path` and `node:url`
+  - Harness previews aligned with the updated design: category name in `ink` inside row metadata, 7px `clay` dot on session-expired and offline previews, offline helper in `ink-quiet`, and the unsavable card control row removed
+  - `shots.mjs` now checks that the mounted `data-harness-state` equals the requested state, not just that something mounted
+  - Docs fixed: `ui-context.md` §1, `DESIGN.md` and `.impeccable/design.json` no longer say marker carries the focus ring (the ring is `ink`); the 56px / 280px empty-state anchor rule is recorded in `ui-context.md` §8
+  - Follow-up 2026-12-19: `shots.mjs` no longer reads `document.body` before the new page has one; it guards `body`, retries when evaluation fails during navigation, and requires `bodyWidth > 0` before it calls a state ready
+  - Follow-up 2026-12-19: `SkeletonRows` now draws three static rows outlined in `rule` on `paper` (`border border-rule bg-paper`) instead of filled `raised` blocks, matching `ui-context.md` §8 and ticket #6; the "outlined skeleton" line in #6 is now done in #2
+
+- [x] **Review decisions applied to docs and tickets (2026-12-19)**
+  - Category colour dots dropped from rows and chips; category names are plain `ink` text and `category.color` is ignored. Updated `ui-context.md`, `DESIGN.md`, `.impeccable/design.json`, `docs/design-brief.md`, the redesign plan, the harness row preview, and tickets #6/#7
+  - Signed-out mark changed from 28px to 32px in `SignInPanel.jsx`, `ui-context.md` §8, the redesign plan, and ticket #3
+  - Zoom clipping accepted and documented as a fixed 400×600 platform limit in `ui-context.md` §4, `DESIGN.md`, the redesign plan, and this tracker
+  - Tickets #3, #4, #6, #7, #9 updated on GitHub with the remaining design-review changes: error tonality, unsavable control row, skeleton outlines, category separator, placeholder contrast, curly quotes, popover focus, and token cleanup
 
 ## In Progress
 
@@ -111,8 +136,8 @@ Update this file after every meaningful implementation change.
 - **Rate Limiting**: Not implemented. Add express-rate-limit before production?
 - **CORS**: Not configured. Extension will need `Access-Control-Allow-Origin` for production domain.
 - **HTTPS in Dev**: Extension may need `http://localhost` allowed in manifest `host_permissions`.
-- **Registration surface**: `POST /api/v1/auth/register` exists, but the popup only signs in and the web dashboard is out of scope. Where does a new user create an account?
-- **Category shape**: the bookmark document stores `category`, and `bookmarks` are populated for list responses; the old `App.jsx` read `categoryId`. Confirm the populated shape before the rows render a dot, and degrade to `ink-mute` rather than crash.
+- **Registration surface**: Decided 2026-12-19: the popup is sign-in only this sprint and has no registration path. `POST /api/v1/auth/register` stays API-only; revisit in Sprint 2.
+- **Category shape**: the bookmark document stores `category`, and `bookmarks` are populated for list responses; the old `App.jsx` read `categoryId`. Confirm the populated shape before the rows render the category name; the category colour is ignored and there is no dot. Degrade to `ink-quiet` rather than crash.
 - **Extension icons**: `extension/manifest.json` declares neither `icons` nor `action.default_icon`. The mark is drawn in ticket 10.
 - **Category chip order**: API order only; no user-defined ordering exists.
 

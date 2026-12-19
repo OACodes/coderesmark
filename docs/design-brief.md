@@ -19,7 +19,7 @@ the way it does, so future decisions can be checked against intent rather than t
 - **Material rules**: light only. Paper `#FBF8F1`, raised `#F5EFE4`, hairline `#E7DFD1`, ink
   `#1C1A17`, highlighter `#E8B84B`, clay `#B4462E` for destructive only. One shadow exists,
   on popovers. No thumbnails, no cover art, no gradients, no glass, no coloured badges.
-  Category colours appear as a 7px dot, chroma-clamped, never as text or fill.
+  Category colours are not rendered: category names appear as ink text only, with no dots in rows or chips.
 - **Type**: Newsreader for what is read, Inter for what is operated, self-hosted woff2 so the
   popup makes no network request and renders identically offline. Sizes are absolute, tuned to
   400px, with a 10.5px floor.

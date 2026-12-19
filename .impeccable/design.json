@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T00:00:00Z",
+  "title": "Design System: CodeResMark Popup",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FBF8F1",
+        "tonalRamp": [
+          "#0C0B08",
+          "#26241F",
+          "#423F3A",
+          "#605D57",
+          "#807D77",
+          "#A19E98",
+          "#C3C1BC",
+          "#E6E4E1"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#F5EFE4",
+        "tonalRamp": [
+          "#0D0B07",
+          "#28231C",
+          "#443F36",
+          "#625D54",
+          "#827D73",
+          "#A39E93",
+          "#C5C0B8",
+          "#E7E4DF"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E7DFD1",
+        "tonalRamp": [
+          "#0E0B05",
+          "#292319",
+          "#453F33",
+          "#645D51",
+          "#847C70",
+          "#A59D90",
+          "#C6C0B6",
+          "#E8E4DE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1C1A17",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262421",
+          "#423F3C",
+          "#605D5A",
+          "#7F7D79",
+          "#A19E9A",
+          "#C3C0BD",
+          "#E6E4E2"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#5F574B",
+        "tonalRamp": [
+          "#0E0A05",
+          "#2A2319",
+          "#463F33",
+          "#645C50",
+          "#847C6F",
+          "#A69D90",
+          "#C7C0B5",
+          "#E8E4DD"
+        ]
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Ink Quiet",
+        "canonical": "#6F675A",
+        "tonalRamp": [
+          "#0E0B05",
+          "#292318",
+          "#463F33",
+          "#645C50",
+          "#847C6F",
+          "#A69D8F",
+          "#C7C0B5",
+          "#E8E4DD"
+        ]
+      },
+      "ink-mute": {
+        "role": "neutral",
+        "displayName": "Ink Mute",
+        "canonical": "#8C8375",
+        "tonalRamp": [
+          "#0F0A05",
+          "#2A2318",
+          "#463E32",
+          "#655C4F",
+          "#857C6E",
+          "#A69D8F",
+          "#C7C0B5",
+          "#E8E4DD"
+        ]
+      },
+      "marker": {
+        "role": "primary",
+        "displayName": "Highlighter",
+        "canonical": "#E8B84B",
+        "tonalRamp": [
+          "#1B0400",
+          "#3F1800",
+          "#603500",
+          "#805400",
+          "#A27500",
+          "#C5961E",
+          "#E0BC70",
+          "#F8E2B5"
+        ]
+      },
+      "marker-wash": {
+        "role": "primary",
+        "displayName": "Highlighter Wash",
+        "canonical": "#F5EAD3",
+        "tonalRamp": [
+          "#0F0A03",
+          "#2B2312",
+          "#483F2C",
+          "#665D49",
+          "#867C67",
+          "#A89D88",
+          "#C8C0AF",
+          "#E9E4D9"
+        ]
+      },
+      "clay": {
+        "role": "secondary",
+        "displayName": "Clay",
+        "canonical": "#B4462E",
+        "tonalRamp": [
+          "#280000",
+          "#550000",
+          "#7B0800",
+          "#A0331B",
+          "#C5563D",
+          "#EC785E",
+          "#FFA691",
+          "#FFD5C7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The CodeResMark name in the 44px header."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "The save card title; leads the screen."
+      },
+      "title": {
+        "displayName": "Section Headline",
+        "purpose": "Empty-state sentences and section headings."
+      },
+      "row": {
+        "displayName": "Row Title",
+        "purpose": "One-line bookmark title in a row."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Buttons, fields, labels, and orientation sentences."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Host, time, and category metadata."
+      },
+      "summary": {
+        "displayName": "Summary",
+        "purpose": "One-line AI summary in a row."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Shortcut hints and the single micro label per screen."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 8px 24px -12px rgba(28, 26, 23, 0.28), 0 0 0 1px #E7DFD1",
+        "purpose": "The ? keyboard panel and overflow menu only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "90ms ease-out",
+        "purpose": "Hover, focus, and colour changes."
+      },
+      {
+        "name": "popover-in",
+        "value": "120ms ease-out",
+        "purpose": "Popover fade with a 2px rise."
+      },
+      {
+        "name": "row-insert",
+        "value": "180ms ease-out",
+        "purpose": "New save fade with a 4px rise."
+      },
+      {
+        "name": "row-delete",
+        "value": "140ms ease-out",
+        "purpose": "Row fade, then height collapse."
+      },
+      {
+        "name": "duplicate-flash",
+        "value": "600ms ease-out",
+        "purpose": "Marker wash fades to paper."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "Every duration becomes 0ms under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single marker-filled action on screen.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Save</button>",
+      "css": ".ds-btn-primary { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--marker); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 18px; cursor: pointer; transition: filter 90ms ease-out; } .ds-btn-primary:hover { filter: brightness(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "An ink-text action with no fill; hover reveals a raised fill.",
+      "html": "<button class=\"ds-btn-quiet\" type=\"button\">Clear filter</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 18px; cursor: pointer; transition: background-color 90ms ease-out; } .ds-btn-quiet:hover { background: var(--raised); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Clay-text action for destructive steps.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Delete</button>",
+      "css": ".ds-btn-danger { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 3px; background: transparent; color: var(--clay); font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 18px; cursor: pointer; transition: background-color 90ms ease-out; } .ds-btn-danger:hover { background: var(--raised); } .ds-btn-danger:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "28px ghost control for the header and row actions.",
+      "html": "<button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Keyboard shortcuts\">?</button>",
+      "css": ".ds-icon-btn { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--ink-mute); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1; cursor: pointer; transition: color 90ms ease-out; } .ds-icon-btn:hover { color: var(--ink); } .ds-icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "32px paper field inside the raised save card.",
+      "html": "<input class=\"ds-field\" type=\"text\" placeholder=\"Filter your archive\" aria-label=\"Filter your archive\">",
+      "css": ".ds-field { width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; box-sizing: border-box; } .ds-field::placeholder { color: var(--ink-quiet); opacity: 1; } .ds-field:hover { border-color: var(--ink); } .ds-field:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Save Card",
+      "kind": "card",
+      "refersTo": "save-card",
+      "description": "Raised hairline panel that holds the save action at the top of the popup.",
+      "html": "<section class=\"ds-save-card\"><h2 class=\"ds-save-card-title\">Building a compiler in Rust</h2><p class=\"ds-save-card-meta\">github.com</p></section>",
+      "css": ".ds-save-card { margin: 16px; padding: 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--raised); } .ds-save-card-title { margin: 0; color: var(--ink); font-family: Newsreader, Georgia, serif; font-size: 17px; font-weight: 500; line-height: 23px; } .ds-save-card-meta { margin: 2px 0 0; color: var(--ink-quiet); font-family: Inter, system-ui, sans-serif; font-size: 11.5px; line-height: 16px; }"
+    },
+    {
+      "name": "Popover",
+      "kind": "custom",
+      "refersTo": "popover",
+      "description": "The only elevated surface: keyboard help and the overflow menu.",
+      "html": "<div class=\"ds-popover\" role=\"dialog\" aria-label=\"Keyboard shortcuts\"><p class=\"ds-popover-label\">Keyboard</p><p class=\"ds-popover-row\">Save the current tab <kbd class=\"ds-kbd\">⌘</kbd></p></div>",
+      "css": ".ds-popover { width: 232px; padding: 4px; border: 1px solid var(--rule); border-radius: 6px; background: var(--raised); box-shadow: 0 8px 24px -12px rgba(28, 26, 23, 0.28), 0 0 0 1px #E7DFD1; color: var(--ink); } .ds-popover-label { margin: 4px 8px; color: var(--ink-mute); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; line-height: 14px; text-transform: uppercase; } .ds-popover-row { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 8px; color: var(--ink-soft); font-family: Inter, system-ui, sans-serif; font-size: 11.5px; line-height: 15px; } .ds-kbd { padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink-quiet); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; line-height: 16px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Calm warm archive",
+    "overview": "The popup is a sheet of cream paper with ink on it. It is a reading surface, not a dashboard. Structure comes from hairlines and type, not from boxes, shadows, or colour decoration. One highlighter yellow is the only saturated element, and it appears only as the Save button fill, the saved tick, the pending status dot, and the mark's band. The system is light-only and fixed at 400x600. A save card sits at the top of a single scrolling surface, with the archive below it. Newsreader carries what the user reads; Inter carries what the user operates. Errors are clay and only clay; success is never green.",
+    "keyCharacteristics": [
+      "Cream paper, ink, and one highlighter yellow; no blue, ever.",
+      "Hairlines and type for structure; no shadows except the popover and menu.",
+      "Serif for reading, sans for operating.",
+      "Absolute spacing on a 4px base; no fluid layout.",
+      "Short, calm motion; no bounce, shimmer, or spring."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Marker is the only saturated colour. It is used as a fill behind ink text, never as body text, never as an icon colour, and never as the only cue for a state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Error Is Clay Rule",
+        "body": "Clay appears only for errors. Success is never green. A saved bookmark uses marker; a classified one is stated by the status line and its marker dot. Category names are plain ink text with no colour dot.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Inks Rule",
+        "body": "Ink-quiet is for readable metadata and placeholders; ink-mute is for disabled glyphs only. Do not merge them; their contrast on paper is 5.26:1 and 3.52:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Reads, Sans Operates Rule",
+        "body": "Serif is for things the user reads (titles, headlines, empty-state sentences). Sans is for things the user operates (labels, buttons, fields, metadata). Never set a button in serif.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Skip Rule",
+        "body": "Never set text below 10.5px. Do not use more than two sizes on one row. Use sentence case everywhere except the micro label style, used at most once per screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "Only the ? popover and the overflow menu may cast a shadow. Rows and cards never do.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use hairlines and type for structure.",
+      "Do keep one saturated colour on one control.",
+      "Do keep category names as ink text, with no colour dots in rows or chips.",
+      "Do let the list scroll under a sticky filter bar.",
+      "Do reserve the 18px status line under the card so the layout never jumps.",
+      "Do clamp every row title and summary to one line.",
+      "Do animate in 180ms or less and move no more than 4px; honour prefers-reduced-motion.",
+      "Do use an inline second step for delete instead of a browser dialog."
+    ],
+    "donts": [
+      "Don't add borders, cards, or shadows to separate content.",
+      "Don't introduce a second accent \"just for links\" or anything blue.",
+      "Don't paginate or add \"load more\".",
+      "Don't let rows grow with content.",
+      "Don't use spring, bounce, parallax, or skeleton shimmer.",
+      "Don't use confirm(), alert(), or undo snackbars.",
+      "Don't use exclamation marks, \"Oops!\", emoji, or marketing verbs in UI copy."
+    ]
+  }
+}
