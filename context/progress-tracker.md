@@ -87,6 +87,7 @@ Update this file after every meaningful implementation change.
   - Docs fixed: `ui-context.md` §1, `DESIGN.md` and `.impeccable/design.json` no longer say marker carries the focus ring (the ring is `ink`); the 56px / 280px empty-state anchor rule is recorded in `ui-context.md` §8
   - Follow-up 2026-12-19: `shots.mjs` no longer reads `document.body` before the new page has one; it guards `body`, retries when evaluation fails during navigation, and requires `bodyWidth > 0` before it calls a state ready
   - Follow-up 2026-12-19: `SkeletonRows` now draws three static rows outlined in `rule` on `paper` (`border border-rule bg-paper`) instead of filled `raised` blocks, matching `ui-context.md` §8 and ticket #6; the "outlined skeleton" line in #6 is now done in #2
+  - 2026-12-19: ticket #2 merged into `sprint-1/mvp` as PR #12 (`2e63e74`) and issue #2 closed. The branch commits and the new commit carry no AI attribution; the no-AI-attribution rule is recorded in `context/ai-workflow-rules.md`, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`
 
 - [x] **Review decisions applied to docs and tickets (2026-12-19)**
   - Category colour dots dropped from rows and chips; category names are plain `ink` text and `category.color` is ignored. Updated `ui-context.md`, `DESIGN.md`, `.impeccable/design.json`, `docs/design-brief.md`, the redesign plan, the harness row preview, and tickets #6/#7
@@ -96,7 +97,7 @@ Update this file after every meaningful implementation change.
 
 ## In Progress
 
-- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 in review, ticket #3 next** (10 tickets total)
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 merged, ticket #3 next** (10 tickets total)
 
 ## Next Up
 
@@ -170,4 +171,5 @@ Update this file after every meaningful implementation change.
 - **2026-12-03**: frontend context rewritten (`ui-context.md`, `frontend-workflow.md`, `design-brief.md`, this tracker) and the redesign planned as 10 tickets.
 - **2026-12-03 (later)**: ticket #1 landed — paper shell, tokens, self-hosted fonts, header, state router; old dark `App.jsx` replaced. Build wiring fixed (it had been bundling a stale `popup/assets/` snapshot). Next: ticket #2 harness, which everything after it depends on for review evidence.
 - **2026-12-13**: ticket #1 review passed its acceptance criteria in a real extension context; three non-visual issues fixed (popup `.gitignore`, worker error `code`/`status` passthrough, narrowed `web_accessible_resources`). Ticket #2 starts only after sign-off.
+- **2026-12-19**: ticket #2 merged (PR #12) after the two-axis review fixes, skeleton outline change and screenshot race fix. Ticket #3 is next.
 - **Teaching workspace**: `MISSION.md`, `RESOURCES.md`, `lessons/0001-ticket-to-merge.html`, `reference/0001-delivery-pipeline.html`, `learning-records/0001-ticket-to-merge-baseline.md`, `assets/lesson.css` (this machine's learning loop, not part of the extension build).
