@@ -86,21 +86,32 @@ class ApiClient {
       headers.Authorization = `Bearer ${accessToken}`;
     }
 
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      ...options,
-      headers,
-    });
+    let response;
+    try {
+      response = await fetch(`${this.baseUrl}${endpoint}`, {
+        ...options,
+        headers,
+      });
+    } catch {
+      const error = new Error('Could not reach CodeResMark.');
+      error.code = 'NETWORK_ERROR';
+      throw error;
+    }
 
-    // Handle 401 - attempt token refresh once
-    if (response.status === 401 && !options._retry) {
+    // Handle 401 - attempt token refresh once. Auth calls opt out so a wrong
+    // password stays an inline error instead of looking like an expired session.
+    if (response.status === 401 && !options._retry && !options.skipAuthRefresh) {
       const refreshed = await this.refreshAccessToken();
       if (refreshed) {
         return this.request(endpoint, { ...options, _retry: true });
       }
       // Refresh failed - clear tokens and notify
       await clearTokens();
-      this.notifyAuthChange({ authenticated: false });
-      throw new Error('Authentication expired. Please log in again.');
+      this.notifyAuthChange({ authenticated: false, expired: true });
+      const error = new Error('Your session ended. Sign in again.');
+      error.code = 'SESSION_EXPIRED';
+      error.status = 401;
+      throw error;
     }
 
     const data = await response.json().catch(() => ({}));
@@ -149,11 +160,12 @@ class ApiClient {
     const data = await this.request('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
+      skipAuthRefresh: true,
     });
 
     if (data.success && data.data) {
       await setAccessToken(data.data.accessToken);
-      await setRefreshToken(data.data.refreshToken);
+      if (data.data.refreshToken) await setRefreshToken(data.data.refreshToken);
       await setUserId(data.data.user.id);
       if (data.data.user.settings) {
         await this.setUserSettings(data.data.user.settings);
@@ -183,7 +195,28 @@ class ApiClient {
   async getAuthStatus() {
     const accessToken = await getAccessToken();
     const userId = await getUserId();
-    return { authenticated: !!accessToken, userId };
+    if (!accessToken) return { authenticated: false };
+
+    if (isTokenExpired(accessToken)) {
+      await clearTokens();
+      return { authenticated: false, expired: true };
+    }
+
+    try {
+      // A protected call verifies the token with the API and finds out
+      // whether the API is reachable at all.
+      await this.getBookmarks();
+      return { authenticated: true, userId };
+    } catch (error) {
+      if (error.code === 'SESSION_EXPIRED') {
+        return { authenticated: false, expired: true };
+      }
+      if (error.code === 'NETWORK_ERROR') {
+        return { authenticated: false, offline: true };
+      }
+      // Other server errors do not end the session.
+      return { authenticated: true, userId };
+    }
   }
 
   // Category endpoints
@@ -252,6 +285,18 @@ class ApiClient {
     chrome.runtime.sendMessage({ type: 'AUTH_CHANGE', payload: state }).catch(() => {
       // Popup not open - ignore
     });
+  }
+}
+
+function isTokenExpired(token) {
+  try {
+    const payload = token.split('.')[1];
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const { exp } = JSON.parse(atob(padded));
+    return typeof exp !== 'number' || exp * 1000 <= Date.now();
+  } catch {
+    return true;
   }
 }
 

@@ -1,5 +1,6 @@
 import Header from '../src/views/Header';
 import SignInPanel from '../src/views/SignInPanel';
+import ErrorPanel from '../src/views/ErrorPanel';
 import SkeletonRows from '../src/views/SkeletonRows';
 import Button from '../src/primitives/Button';
 import { bookmarks, categories, currentTab, filterQuery, unsavableTab } from './fixtures';
@@ -51,24 +52,16 @@ function ListPreview({ items = bookmarks }) {
   );
 }
 
-function Message({ title, body, children, centered = false, error = false, quietBody = false }) {
-  const content = (
-    <div className="mx-auto max-w-[280px] px-6 text-center">
-      {error && (
-        <span aria-hidden="true" className="mx-auto mb-2 block h-[7px] w-[7px] rounded-dot bg-clay" />
-      )}
-      <h1 className="font-serif text-title text-ink">{title}</h1>
-      {body && (
-        <p className={`mt-1.5 text-body ${quietBody ? 'text-ink-quiet' : 'text-ink-soft'}`}>
-          {body}
-        </p>
-      )}
-      {children}
+function Message({ title, body, children }) {
+  return (
+    <div className="mt-14 pb-8">
+      <div className="mx-auto max-w-[280px] px-6 text-center">
+        <h1 className="font-serif text-title text-ink">{title}</h1>
+        {body && <p className="mt-1.5 text-body text-ink-soft">{body}</p>}
+        {children}
+      </div>
     </div>
   );
-
-  if (centered) return <div className="flex h-full items-center justify-center">{content}</div>;
-  return <div className="mt-14 pb-8">{content}</div>;
 }
 
 function CardPreview({ tab, savable = true }) {
@@ -94,7 +87,7 @@ const STATE_DEFINITIONS = [
   {
     name: 'loading',
     label: 'Loading',
-    note: 'Real shell; SkeletonRows from ticket #1',
+    note: 'Real shell; real SkeletonRows',
     render: () => (
       <Frame state="loading" signedIn={false}>
         <SkeletonRows />
@@ -104,7 +97,7 @@ const STATE_DEFINITIONS = [
   {
     name: 'signed-out',
     label: 'Signed out',
-    note: 'Real shell; SignInPanel from ticket #1 (form lands in #3)',
+    note: 'Real shell; real SignInPanel form',
     render: () => (
       <Frame state="signed-out" signedIn={false}>
         <SignInPanel />
@@ -151,34 +144,20 @@ const STATE_DEFINITIONS = [
   {
     name: 'session-expired',
     label: 'Session expired',
-    note: 'Preview; ErrorPanel and session model land in #3',
+    note: 'Real shell; real ErrorPanel',
     render: () => (
       <Frame state="session-expired">
-        <Message title="Your session ended." centered error>
-          <Button variant="primary" className="mt-4">
-            Sign in again
-          </Button>
-        </Message>
+        <ErrorPanel kind="session-expired" onAction={noop} />
       </Frame>
     ),
   },
   {
     name: 'offline',
     label: 'Offline / API unreachable',
-    note: 'Preview; ErrorPanel lands in #3',
+    note: 'Real shell; real ErrorPanel',
     render: () => (
       <Frame state="offline">
-        <Message
-          title="Can't reach CodeResMark."
-          body="Check your connection."
-          centered
-          error
-          quietBody
-        >
-          <Button variant="primary" className="mt-4">
-            Retry
-          </Button>
-        </Message>
+        <ErrorPanel kind="offline" onAction={noop} />
       </Frame>
     ),
   },

@@ -8,6 +8,7 @@ const login = async (req, res, next) => {
             message: 'User logged in successfully!',
             data : {
                 accessToken,
+                refreshToken,
                 user
             }
         });
@@ -26,6 +27,7 @@ const register = async (req, res, next) => {
             message: 'User registered successfully!',
             data : {
                 accessToken,
+                refreshToken,
                 user
             }
         })

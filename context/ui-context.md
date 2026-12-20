@@ -167,7 +167,7 @@ elements.
 | --- | --- | --- |
 | `Button` | `primary` (ink text on `marker`), `quiet` (ink text, no fill), `danger` (`clay` text) | 32px tall, 3px radius, 500 weight, 13px |
 | `IconButton` | `ghost` | 28×28, 14px lucide icon, `ink-mute` → `ink` on hover |
-| `Field` | `text`, `search`, `tags` | 32px, `paper` fill inside card (which is `raised`), 1px `rule`, 3px radius |
+| `Field` | `text`, `search`, `tags` | 32px, `paper` fill inside card (which is `raised`), 1px `rule`, 3px radius; text field landed in #3 |
 | `Select` | native `<select>` styled | custom chevron via background SVG, 32px |
 | `Dot` | `status` | 7px; pulses only while `pending` |
 | `Popover` | anchored, dismiss on `Esc` / outside click | used by the `?` keys panel and the overflow menu |

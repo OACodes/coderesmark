@@ -95,9 +95,18 @@ Update this file after every meaningful implementation change.
   - Zoom clipping accepted and documented as a fixed 400×600 platform limit in `ui-context.md` §4, `DESIGN.md`, the redesign plan, and this tracker
   - Tickets #3, #4, #6, #7, #9 updated on GitHub with the remaining design-review changes: error tonality, unsavable control row, skeleton outlines, category separator, placeholder contrast, curly quotes, popover focus, and token cleanup
 
+- [ ] **Frontend ticket #3 — sign-in, session and offline (2026-12-19)**
+  - `Field` primitive added (32px, paper fill, rule border, focus ring); global placeholder colour fixed to `ink-quiet`
+  - `SignInPanel` now renders the real form: 32px mark, heading, orientation line, visible Email and Password labels, email and password fields, one marker button and one inline `clay` error; sign-in only, no registration
+  - `ErrorPanel` added: full-panel session-expired and offline states, 7px `clay` dot, marker action button, `ink-quiet` offline helper, disabled while retrying
+  - `useSession` owns the session model: loading, signed-out, signed-in, expired, offline; sign-in, sign-out, retry and show-sign-in actions; listens for `AUTH_CHANGE` expiry events
+  - Background worker: `GET_AUTH_STATUS` validates a stored token with the API and reports `expired` or `offline`; failed `fetch` throws `NETWORK_ERROR`; failed refresh throws `SESSION_EXPIRED`; login opts out of the refresh path so wrong credentials stay inline errors; login stores the refresh token only when present
+  - `POST /auth/login` and `/auth/register` now include `refreshToken` in the response data
+  - Harness previews for signed-out, session-expired and offline now mount the real `SignInPanel` and `ErrorPanel`
+
 ## In Progress
 
-- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 merged, ticket #3 next** (10 tickets total)
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 merged, ticket #3 in review** (10 tickets total)
 
 ## Next Up
 
