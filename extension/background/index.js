@@ -182,6 +182,8 @@ class ApiClient {
         await this.request('/auth/logout', {
           method: 'POST',
           body: JSON.stringify({ refreshToken }),
+          // Signing out must not start a refresh or report an expired session.
+          skipAuthRefresh: true,
         });
       } catch {
         // Ignore logout API errors - clear local tokens anyway

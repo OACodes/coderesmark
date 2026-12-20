@@ -122,6 +122,9 @@ export default function useSession() {
   const showSignIn = useCallback(() => {
     pendingCredentials.current = null;
     setAuthError(null);
+    // The expired session's tokens are already cleared; drop the header's
+    // sign-out menu too so the signed-out surface is clean.
+    setSignedIn(false);
     setStatus('signed-out');
   }, []);
 
