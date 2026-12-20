@@ -14,6 +14,12 @@ context files, which are loaded below:
 Update `context/progress-tracker.md` after each meaningful
 implementation change.
 
+## Personal tooling folders
+
+Never commit or push `.impeccable/` (or any other personal tooling folder) without
+explicit permission, in this project or any other. Keep it local and untracked;
+it is listed in the root `.gitignore`.
+
 If implementation changes the architecture, scope, or standards
 documented in the context files, update the relevant file before
 continuing.

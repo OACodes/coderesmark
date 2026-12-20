@@ -37,6 +37,8 @@ Do not modify the following unless explicitly instructed:
 - `api/src/models/*.js` — schema changes require explicit spec (indexes, fields, validation)
 - `api/src/utils/AppError.js` — error class contract; changes affect all error handling
 - Generated files (none yet — if migrations, codegen, or build artifacts appear, protect them)
+- `.impeccable/` — personal tooling folder; never commit or push it without explicit
+  permission. It stays local and untracked, listed in the root `.gitignore`.
 
 ## Commit and PR Attribution
 

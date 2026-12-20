@@ -95,7 +95,7 @@ Update this file after every meaningful implementation change.
   - Zoom clipping accepted and documented as a fixed 400×600 platform limit in `ui-context.md` §4, `DESIGN.md`, the redesign plan, and this tracker
   - Tickets #3, #4, #6, #7, #9 updated on GitHub with the remaining design-review changes: error tonality, unsavable control row, skeleton outlines, category separator, placeholder contrast, curly quotes, popover focus, and token cleanup
 
-- [ ] **Frontend ticket #3 — sign-in, session and offline (2026-12-19)**
+- [x] **Frontend ticket #3 — sign-in, session and offline (2026-12-19)**
   - `Field` primitive added (32px, paper fill, rule border, focus ring); global placeholder colour fixed to `ink-quiet`
   - `SignInPanel` now renders the real form: 32px mark, heading, orientation line, visible Email and Password labels, email and password fields, one marker button and one inline `clay` error; sign-in only, no registration
   - `ErrorPanel` added: full-panel session-expired and offline states, 7px `clay` dot, marker action button, `ink-quiet` offline helper, disabled while retrying
@@ -103,20 +103,23 @@ Update this file after every meaningful implementation change.
   - Background worker: `GET_AUTH_STATUS` validates a stored token with the API and reports `expired` or `offline`; failed `fetch` throws `NETWORK_ERROR`; failed refresh throws `SESSION_EXPIRED`; login opts out of the refresh path so wrong credentials stay inline errors; login stores the refresh token only when present
   - `POST /auth/login` and `/auth/register` now include `refreshToken` in the response data
   - Harness previews for signed-out, session-expired and offline now mount the real `SignInPanel` and `ErrorPanel`
+  - PR #13 review fixes: `showSignIn` clears the header's sign-out state; `logout` skips the refresh path
+  - Verification: `npm run build`, `npm run shots` (16 PNGs, all eight states viewed at 2×), unpacked-extension smoke in Edge via CDP against a mock API on `localhost:3000` (14/14 checks: inline wrong-password error, no-reload sign-in, sign-out clears tokens, offline Retry recovery, session-expired and Sign in again, local token expiry)
+  - PR #13 merged into `sprint-1/mvp` (2026-12-19) and issue #3 closed
+  - `.impeccable/` removed from all branch history and force-pushed; root `.gitignore` ignores it and the never-commit rule is in `CLAUDE.md`, `context/ai-workflow-rules.md`, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`
 
 ## In Progress
 
-- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **ticket #1 merged, ticket #2 merged, ticket #3 in review** (10 tickets total)
+- [ ] Frontend redesign: popup rebuild per `docs/plans/popup-redesign-v1.md` — **tickets #1, #2 and #3 merged; ticket #4 next** (10 tickets total)
 
 ## Next Up
 
-1. **Ticket #3 — sign-in, session and offline** — replaces the disabled sign-in placeholder, owns the session model, adds `ErrorPanel`.
-3. **Ticket #4 — save card** — prefilled editable title, category select, tags, duplicate 409, unsavable pages.
-4. **Tickets #5/#6** — classification status line; bookmark rows and list.
-5. **Tickets #7/#8/#9** — filter and chips; inline delete; keyboard and `?`.
-6. **Ticket #10 — identity** — mark at 16/32/48/128, manifest icons, favicon fallback.
-7. **Backend follow-ups** — AI classification worker; `POST /auth/refresh`; `POST /auth/logout`.
-8. **CI/CD** — GitHub Actions workflow (build + artifact assertion) — deferred to Sprint 2.
+1. **Ticket #4 — save card** — prefilled editable title, category select, tags, duplicate 409, unsavable pages.
+2. **Tickets #5/#6** — classification status line; bookmark rows and list.
+3. **Tickets #7/#8/#9** — filter and chips; inline delete; keyboard and `?`.
+4. **Ticket #10 — identity** — mark at 16/32/48/128, manifest icons, favicon fallback.
+5. **Backend follow-ups** — AI classification worker; `POST /auth/refresh`; `POST /auth/logout`.
+6. **CI/CD** — GitHub Actions workflow (build + artifact assertion) — deferred to Sprint 2.
 
 ## Frontend Plan (approved 2026-12-03)
 
