@@ -111,6 +111,10 @@ Rules:
   your archive"), auth failures (→ session panel), anything else (→ inline `clay` text).
 - Wrap the bridge in `lib/messages.js` so a missing receiver (`chrome.runtime.lastError`) is
   turned into a normal rejected promise instead of an `undefined` reply.
+- `GET_AUTH_STATUS` checks a stored token against the API (`GET /bookmarks`) and returns
+  `{ authenticated, expired?, offline? }`. API failures carry `SESSION_EXPIRED` (401 after a
+  failed refresh) or `NETWORK_ERROR` (fetch failed), so the popup can show the matching
+  full-panel state.
 - The service worker sleeps. The popup must not assume a warm worker: send a message, handle
   the reply, and never keep in-memory state that only the worker has.
 
@@ -119,7 +123,7 @@ Rules:
 No store. State lives in `App.jsx` plus three hooks.
 
 ```
-session   : 'loading' | 'signed-out' | 'signed-in' | 'expired'
+session   : 'loading' | 'signed-out' | 'signed-in' | 'expired' | 'offline'
 tab       : { url, title, favicon } | null
 bookmarks : Bookmark[]           (API order: newest first, ≤100)
 filter    : { query, categoryId | null }
@@ -228,9 +232,9 @@ Updated as tickets land. `—` means planned, not written.
 | Area | File | Status |
 | --- | --- | --- |
 | Tokens, fonts, frame | `index.css`, `tailwind.config.js`, `index.html` | landed in #1 |
-| Router | `App.jsx` | landed in #1 (loading / signed-out / signed-in) |
+| Router | `App.jsx` | landed in #1; session-expired and offline states added in #3 |
 | Header + overflow + `?` | `views/Header.jsx` | landed in #1 (static keys list; hints + Esc order in #9) |
-| Sign in / session / offline | `views/SignInPanel.jsx`, `views/ErrorPanel.jsx` | panel shell in #1; form, session expiry and offline in #3 |
+| Sign in / session / offline | `views/SignInPanel.jsx`, `views/ErrorPanel.jsx`, `primitives/Field.jsx` | landed in #3 (form, inline error, session expiry, offline and retry) |
 | Save card | `views/SaveCard.jsx` | planned |
 | Status line | `views/StatusLine.jsx` | planned |
 | List + rows | `views/BookmarkRow.jsx` | planned |

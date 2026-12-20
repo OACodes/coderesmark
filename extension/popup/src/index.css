@@ -70,7 +70,7 @@
   }
 
   ::placeholder {
-    color: var(--ink-mute);
+    color: var(--ink-quiet);
     opacity: 1;
   }
 
